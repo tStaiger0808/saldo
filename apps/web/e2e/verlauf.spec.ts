@@ -213,6 +213,28 @@ test("the arrows are icon buttons with names and tooltips, Zurück starts disabl
   await expect(backButton(region).locator("svg")).toHaveCount(1);
 });
 
+test("the hover tooltip stays inside the plot beside the crosshair, on desktop and phone", async () => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 740 });
+    await openDetail();
+    const region = history();
+    const plot = await box(chart(region));
+    const tooltip = region.locator(".chart-tooltip");
+    for (const at of [0.15, 0.5, 0.85]) {
+      const cursorX = plot.x + plot.width * at;
+      await page.mouse.move(cursorX, plot.y + plot.height / 2);
+      await expect(tooltip).toBeVisible();
+      const tip = await box(tooltip);
+      expect(tip.y, `top at ${at} (${width}px)`).toBeGreaterThanOrEqual(plot.y);
+      expect(tip.x, `left at ${at} (${width}px)`).toBeGreaterThanOrEqual(plot.x);
+      expect(tip.x + tip.width, `right at ${at} (${width}px)`).toBeLessThanOrEqual(plot.x + plot.width);
+      expect(cursorX < tip.x || cursorX > tip.x + tip.width, `crosshair free at ${at} (${width}px)`).toBe(true);
+    }
+    await page.mouse.move(0, 0);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
+
 test("Shift-dragging the chart selects a range live and zooms to it; Zurück and a double-click go back", async () => {
   await openDetail();
   const region = history();

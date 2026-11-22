@@ -5324,6 +5324,16 @@ dialog.drawer[open]::backdrop {
   stroke: var(--surface);
   stroke-width: 2;
 }
+/* The plot sits in a clipping fold, so the tooltip stays inside it, beside the crosshair, on the half with more room. */
+.timeline-tooltip {
+  width: max-content;
+  min-width: 0;
+  max-width: calc(50% - 16px);
+  transform: translateX(12px);
+}
+.timeline-tooltip[data-side="left"] {
+  transform: translateX(calc(-100% - 12px));
+}
 .timeline-scrubber {
   position: relative;
   height: 32px;

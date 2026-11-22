@@ -960,7 +960,12 @@ function Plot({
       </svg>
       {cue && <span className="timeline-press-cue" aria-hidden="true" style={{ left: cue.x, top: cue.y }} />}
       {active !== null && (
-        <div className="chart-tooltip" aria-hidden="true" style={{ left: clamp(x(active), 84, width - 84), top: pad.top }}>
+        <div
+          className="chart-tooltip timeline-tooltip"
+          aria-hidden="true"
+          data-side={x(active) > width / 2 ? "left" : "right"}
+          style={{ left: x(active), top: pad.top }}
+        >
           <strong>{f.date(dayIso(start, active))}</strong>
           <dl>
             <dt>
