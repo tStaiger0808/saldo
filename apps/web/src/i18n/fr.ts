@@ -1719,6 +1719,7 @@ export const fr = {
       presetUnconfirmed: "Adresse issue d’informations publiques, pas encore testée avec cette banque.",
       otherBank: "Autre banque (BLZ et adresse)",
       blz: "Code bancaire (BLZ)",
+      blzHint: "Chiffres 5 à 12 de votre IBAN.",
       fintsServer: "Adresse FinTS",
       login: "Identifiant",
       customerId: "Numéro client",

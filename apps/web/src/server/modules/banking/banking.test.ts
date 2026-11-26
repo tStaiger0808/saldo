@@ -909,6 +909,30 @@ describe("banking", () => {
       expect(await db().select().from(bankConnections)).toEqual([]);
     });
 
+    it("takes the person's BLZ for a preset that only fixes the server, and the preset's own BLZ otherwise", async () => {
+      await banking.saveFintsSettings(db(), admin, { productId: "TESTPRODUCT123" });
+      await expect(
+        banking.createConnection(db(), admin, { name: "Volksbank", fints: { preset: "atruvia", login: "1", pin: "geheim" } }),
+      ).rejects.toMatchObject({ status: 400, message: "Die BLZ hat 8 Ziffern" });
+      const shared = await banking.createConnection(db(), admin, {
+        name: "Volksbank",
+        fints: { preset: "atruvia", blz: "73369920", login: "1", pin: "geheim" },
+      });
+      const fixed = await banking.createConnection(db(), admin, {
+        name: "GLS",
+        fints: { preset: "gls", blz: "73369920", server: "https://example.org/", login: "1", pin: "geheim" },
+      });
+      for (const created of [shared, fixed]) await waitForJob(created.job?.id ?? "", ["done", "error"], admin);
+      const views = await banking.listConnections(db(), admin);
+      expect(views.find((c) => c.id === shared.connection.id)).toMatchObject({
+        bank: "atruvia",
+        target: { blz: "73369920", server: "https://fints1.atruvia.de/cgi-bin/hbciservlet" },
+      });
+      expect(views.find((c) => c.id === fixed.connection.id)).toMatchObject({
+        target: { blz: "43060967", server: "https://fints1.atruvia.de/cgi-bin/hbciservlet" },
+      });
+    });
+
     it("discovers accounts on create and shows a wrong PIN right away", async () => {
       const connection = await fintsConnection();
       expect(connection).toMatchObject({
