@@ -9,6 +9,7 @@ export const it = {
     edit: "Modifica",
     collapse: "Comprimi {name}",
     expand: "Espandi {name}",
+    opensInNewTab: "(si apre in una nuova scheda)",
     close: "Chiudi",
     add: "Aggiungi",
     create: "Crea",
@@ -1572,6 +1573,30 @@ export const it = {
         "Saldo può usare più accessi contemporaneamente. Chi collega una banca sceglie tra quelli configurati; i collegamenti esistenti restano al loro accesso. Saldo legge soltanto, non può disporre pagamenti.",
       providerReady: "Configurato",
       providerOff: "Non configurato",
+      setup: {
+        enable_banking: {
+          summary: "Come configurare Enable Banking",
+          step1:
+            "Creare un account gratuito su Enable Banking e registrare un’applicazione nel Control Panel: ambiente «Production», chiave generata dal browser.",
+          step1Link: "Control Panel di Enable Banking",
+          step2:
+            "Inserire l’indirizzo di ritorno qui sotto come Redirect URL. Il file .pem scaricato è la chiave privata e viene fornito una sola volta.",
+          step3:
+            "La nuova applicazione è inizialmente «Inactive». Con «Activate by linking accounts» collega i tuoi conti, per l’uso privato basta così.",
+          step3Link: "Guida di Enable Banking",
+          step4: "Inserire l’ID dell’app e la chiave qui sotto e scegliere «Salva e verifica».",
+        },
+        fints: {
+          summary: "Come configurare FinTS",
+          step1:
+            "Richiedere gratuitamente alla Deutsche Kreditwirtschaft una registrazione del prodotto FinTS: compilare il modulo e inviarlo via e-mail.",
+          step1Link: "Registrazione del prodotto su fints.org",
+          step2: "Il numero di registrazione assegnato arriva via e-mail. Inserirlo qui sotto e salvare.",
+          step3:
+            "Le banche accettano i nuovi numeri solo dopo un po’ di tempo. Fino ad allora rifiutano l’accesso, spesso solo con «Verarbeitung nicht möglich».",
+          step4: "Poi in Conti → Aggiungi conto → Collega una banca → FinTS scegliere la banca e accedere con i dati dell’home banking.",
+        },
+      },
       unofficialEnabled: "Attivo",
       unofficialDisabled: "Disattivato",
       productVersionFormat: "Solo lettere, cifre e punti.",

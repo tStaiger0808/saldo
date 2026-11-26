@@ -5861,6 +5861,20 @@ dialog.drawer[open]::backdrop {
   text-transform: var(--label-case);
   letter-spacing: var(--label-track);
 }
+/* Product names keep their spelling (FinTS) where card titles are set in capitals. */
+.card .card-head h2.brand-name {
+  text-transform: none;
+}
+.provider-setup > summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.provider-setup > ol {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-inline-start: 1.4em;
+}
 .figure-unit {
   margin-inline: 0.08em;
   font-size: 0.58em;

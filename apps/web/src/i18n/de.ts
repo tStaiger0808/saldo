@@ -8,6 +8,7 @@ export const de = {
     edit: "Bearbeiten",
     collapse: "{name} einklappen",
     expand: "{name} ausklappen",
+    opensInNewTab: "(öffnet in neuem Tab)",
     close: "Schließen",
     add: "Hinzufügen",
     create: "Anlegen",
@@ -1571,6 +1572,31 @@ export const de = {
         "Saldo kann mehrere Zugänge gleichzeitig nutzen. Wer eine Bank verbindet, wählt unter den eingerichteten; bestehende Verbindungen bleiben bei ihrem Zugang. Saldo liest nur, es kann keine Zahlungen auslösen.",
       providerReady: "Eingerichtet",
       providerOff: "Nicht eingerichtet",
+      setup: {
+        enable_banking: {
+          summary: "So richtest du Enable Banking ein",
+          step1:
+            "Bei Enable Banking ein kostenloses Konto anlegen und im Control Panel eine Anwendung registrieren: Umgebung „Production“, den Schlüssel im Browser erzeugen lassen.",
+          step1Link: "Control Panel von Enable Banking",
+          step2:
+            "Als Redirect URL die Rücksprungadresse unten eintragen. Die heruntergeladene .pem-Datei ist der private Schlüssel, es gibt ihn nur dieses eine Mal.",
+          step3:
+            "Die neue Anwendung steht zunächst auf „Inactive“. Mit „Activate by linking accounts“ deine eigenen Konten verknüpfen, das reicht für die private Nutzung.",
+          step3Link: "Anleitung von Enable Banking",
+          step4: "App-ID und Schlüssel unten eintragen und „Speichern und prüfen“ wählen.",
+        },
+        fints: {
+          summary: "So richtest du FinTS ein",
+          step1:
+            "Bei der Deutschen Kreditwirtschaft kostenlos eine FinTS-Produktregistrierung beantragen: Formular ausfüllen und per E-Mail einschicken.",
+          step1Link: "Produktregistrierung auf fints.org",
+          step2: "Die zugeteilte Registrierungsnummer kommt per E-Mail. Unten eintragen und speichern.",
+          step3:
+            "Neue Nummern schalten die Banken erst nach einiger Zeit frei. Bis dahin lehnen sie die Anmeldung ab, oft nur mit „Verarbeitung nicht möglich“.",
+          step4:
+            "Danach unter Konten → Konto hinzufügen → Bank verbinden → FinTS die Bank wählen und mit den Online-Banking-Zugangsdaten anmelden.",
+        },
+      },
       unofficialEnabled: "Eingeschaltet",
       unofficialDisabled: "Ausgeschaltet",
       productVersionFormat: "Nur Buchstaben, Ziffern und Punkte.",

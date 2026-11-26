@@ -9,6 +9,7 @@ export const fr = {
     edit: "Modifier",
     collapse: "Replier «\u202f{name}\u202f»",
     expand: "Déplier «\u202f{name}\u202f»",
+    opensInNewTab: "(s’ouvre dans un nouvel onglet)",
     close: "Fermer",
     add: "Ajouter",
     create: "Créer",
@@ -1598,6 +1599,31 @@ export const fr = {
         "Saldo peut utiliser plusieurs accès à la fois. Qui connecte une banque choisit parmi ceux qui sont configurés\u202f; les connexions existantes gardent leur accès. Saldo lit seulement, il ne peut effectuer aucun paiement.",
       providerReady: "Configuré",
       providerOff: "Non configuré",
+      setup: {
+        enable_banking: {
+          summary: "Configurer Enable Banking",
+          step1:
+            "Créer un compte gratuit chez Enable Banking et enregistrer une application dans le Control Panel\u00a0: environnement «\u202fProduction\u202f», clé générée par le navigateur.",
+          step1Link: "Control Panel d’Enable Banking",
+          step2:
+            "Indiquer l’adresse de retour ci-dessous comme Redirect URL. Le fichier .pem téléchargé est la clé privée, il n’est fourni qu’une seule fois.",
+          step3:
+            "La nouvelle application est d’abord «\u202fInactive\u202f». Avec «\u202fActivate by linking accounts\u202f», reliez vos propres comptes, cela suffit pour un usage privé.",
+          step3Link: "Guide d’Enable Banking",
+          step4: "Saisir l’ID de l’application et la clé ci-dessous, puis choisir «\u202fEnregistrer et vérifier\u202f».",
+        },
+        fints: {
+          summary: "Configurer FinTS",
+          step1:
+            "Demander gratuitement un enregistrement de produit FinTS auprès de la Deutsche Kreditwirtschaft\u00a0: remplir le formulaire et l’envoyer par e-mail.",
+          step1Link: "Enregistrement de produit sur fints.org",
+          step2: "Le numéro d’enregistrement attribué arrive par e-mail. Le saisir ci-dessous et enregistrer.",
+          step3:
+            "Les banques n’acceptent les nouveaux numéros qu’après un certain temps. D’ici là, elles refusent la connexion, souvent avec un simple «\u202fVerarbeitung nicht möglich\u202f».",
+          step4:
+            "Ensuite, dans Comptes → Ajouter un compte → Connecter une banque → FinTS, choisir la banque et se connecter avec ses identifiants de banque en ligne.",
+        },
+      },
       unofficialEnabled: "Activé",
       unofficialDisabled: "Désactivé",
       productVersionFormat: "Uniquement des lettres, des chiffres et des points.",

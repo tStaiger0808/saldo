@@ -140,6 +140,12 @@ async function openAddDialog() {
 test("Enable Banking is set up against the stand-in API", async () => {
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
   await page.goto("/einstellungen/bankverbindungen");
+  const guide = page.getByRole("region", { name: "Enable Banking" }).getByRole("group");
+  await expect(guide.getByText("So richtest du Enable Banking ein")).toBeVisible();
+  await expect(guide.getByRole("link", { name: /Control Panel von Enable Banking/ })).toHaveAttribute(
+    "href",
+    "https://enablebanking.com/cp/",
+  );
   await page.getByLabel("App-ID").fill(APP_ID);
   await page.getByLabel("Schlüssel als Text").fill(privateKey);
   await page.getByRole("button", { name: "Speichern und prüfen" }).click();
@@ -276,12 +282,16 @@ test("FinTS is set up next to Enable Banking", async () => {
   await page.goto("/einstellungen/bankverbindungen");
   const fints = page.getByRole("region", { name: "FinTS" });
   await expect(fints.getByText("Nicht eingerichtet")).toBeVisible();
+  await expect(fints.getByRole("link", { name: /Produktregistrierung auf fints.org/ })).toBeVisible();
   await fints.getByLabel("FinTS-Produktregistrierungsnummer").fill("E2EPRODUCT1");
   await fints.getByLabel("Produktversion").fill("1.0");
   await fints.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Produktregistrierungsnummer gespeichert." })).toBeVisible();
   await expect(fints.getByText("Eingerichtet", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Enable Banking" }).getByText("Eingerichtet", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(fints.getByText("So richtest du FinTS ein")).toBeVisible();
+  await expect(fints.getByRole("link", { name: /Produktregistrierung auf fints.org/ })).toBeHidden();
 });
 
 test("Trade Republic needs the confirmed warning before it is offered", async () => {

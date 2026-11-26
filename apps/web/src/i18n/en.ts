@@ -9,6 +9,7 @@ export const en = {
     edit: "Edit",
     collapse: "Collapse {name}",
     expand: "Expand {name}",
+    opensInNewTab: "(opens in a new tab)",
     close: "Close",
     add: "Add",
     create: "Create",
@@ -1562,6 +1563,31 @@ export const en = {
         "Saldo can use several accesses at the same time. Whoever connects a bank chooses among those that are set up; existing connections stay with their access. Saldo only reads; it cannot make payments.",
       providerReady: "Set up",
       providerOff: "Not set up",
+      setup: {
+        enable_banking: {
+          summary: "How to set up Enable Banking",
+          step1:
+            "Create a free account with Enable Banking and register an application in the Control Panel: environment “Production”, let the browser generate the key.",
+          step1Link: "Enable Banking Control Panel",
+          step2:
+            "Enter the return address below as the redirect URL. The downloaded .pem file is the private key; you only get it this once.",
+          step3:
+            "The new application starts as “Inactive”. Use “Activate by linking accounts” to link your own accounts, which is enough for personal use.",
+          step3Link: "Enable Banking's guide",
+          step4: "Enter the app ID and key below and choose “Save and check”.",
+        },
+        fints: {
+          summary: "How to set up FinTS",
+          step1:
+            "Apply to the German Banking Industry Committee (Deutsche Kreditwirtschaft) for a free FinTS product registration: fill in the form and send it by email.",
+          step1Link: "Product registration on fints.org",
+          step2: "The registration number you are given arrives by email. Enter it below and save.",
+          step3:
+            "Banks only accept new numbers after a while. Until then they reject the login, often just with “Verarbeitung nicht möglich”.",
+          step4:
+            "Then go to Accounts → Add account → Connect a bank → FinTS, choose the bank and sign in with your online banking details.",
+        },
+      },
       unofficialEnabled: "On",
       unofficialDisabled: "Off",
       productVersionFormat: "Only letters, digits and dots.",

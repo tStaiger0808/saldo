@@ -16,7 +16,7 @@ import { CopyButton } from "../../../components/Bits.tsx";
 import { Field } from "../../../components/Field.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { Banner, NoticeBanner, Status, type StatusTone, Tag } from "../../../components/Status.tsx";
-import type { Translate } from "../../../i18n/index.ts";
+import type { MessageKey, Translate } from "../../../i18n/index.ts";
 import { useI18n, useT } from "../../../i18n/react.tsx";
 import { type Notice, useAction, useNotice } from "../../../lib/action.ts";
 import type { Formatter } from "../../../lib/format.ts";
@@ -86,18 +86,73 @@ function BankingSection() {
   );
 }
 
-function ProviderHead({ id, provider, ready }: { id: string; provider: Provider; ready: boolean }) {
+function ProviderHead({ id, provider, ready }: { id: string; provider: "enable_banking" | "fints"; ready: boolean }) {
   const t = useT();
   return (
     <>
       <div className="card-head">
-        <h2 id={id}>{providerName(t, provider)}</h2>
+        <h2 id={id} className="brand-name">
+          {providerName(t, provider)}
+        </h2>
         <Status tone={ready ? "ok" : "neutral"} inline>
           {ready ? t("banking.page.providerReady") : t("banking.page.providerOff")}
         </Status>
       </div>
       <p className="muted measure">{t(`banking.providers.${provider}.description`)}</p>
+      <ProviderSetup provider={provider} ready={ready} />
     </>
+  );
+}
+
+type SetupStep = { readonly text: MessageKey; readonly link?: { readonly label: MessageKey; readonly href: string } };
+
+const SETUP_STEPS = {
+  enable_banking: [
+    {
+      text: "banking.page.setup.enable_banking.step1",
+      link: { label: "banking.page.setup.enable_banking.step1Link", href: "https://enablebanking.com/cp/" },
+    },
+    { text: "banking.page.setup.enable_banking.step2" },
+    {
+      text: "banking.page.setup.enable_banking.step3",
+      link: { label: "banking.page.setup.enable_banking.step3Link", href: "https://enablebanking.com/docs/api/linked-accounts/" },
+    },
+    { text: "banking.page.setup.enable_banking.step4" },
+  ],
+  fints: [
+    {
+      text: "banking.page.setup.fints.step1",
+      link: { label: "banking.page.setup.fints.step1Link", href: "https://www.fints.org/de/hersteller/produktregistrierung" },
+    },
+    { text: "banking.page.setup.fints.step2" },
+    { text: "banking.page.setup.fints.step3" },
+    { text: "banking.page.setup.fints.step4" },
+  ],
+} as const satisfies Record<"enable_banking" | "fints", readonly SetupStep[]>;
+
+/** Open until the provider is set up, so whoever sets up an instance first sees what to apply for and where. */
+function ProviderSetup({ provider, ready }: { provider: "enable_banking" | "fints"; ready: boolean }) {
+  const t = useT();
+  return (
+    <details className="provider-setup" open={!ready || undefined}>
+      <summary>{t(`banking.page.setup.${provider}.summary`)}</summary>
+      <ol className="measure">
+        {SETUP_STEPS[provider].map((step) => (
+          <li key={step.text}>
+            {t(step.text)}
+            {"link" in step && (
+              <>
+                {" "}
+                <a href={step.link.href} target="_blank" rel="noreferrer">
+                  {t(step.link.label)}
+                  <span className="visually-hidden"> {t("common.opensInNewTab")}</span>
+                </a>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
