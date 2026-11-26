@@ -4230,6 +4230,14 @@ fieldset.event-row > legend + * {
 .accounts-total-head > .fold-toggle {
   margin-block: -6px;
 }
+/* Folds the figures and the chart with the head left alone; the card's gap moves into the padding, as with .fold-body. */
+.accounts-total-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-top: -4px;
+  padding-top: 4px;
+}
 .accounts-total-value {
   font-size: 32px;
   font-weight: 600;
@@ -6123,6 +6131,11 @@ dialog.drawer[open]::backdrop {
 :root[data-theme|="leinen"] .card {
   gap: 14px;
   padding: 18px 20px;
+}
+:root[data-theme|="leinen"] .accounts-total-body {
+  gap: 14px;
+  margin-top: -14px;
+  padding-top: 14px;
 }
 :root[data-theme|="leinen"] .card-flush {
   padding: 0;

@@ -139,7 +139,7 @@ function AccountsPage() {
   const sections = data.sections[grouping];
   const byId = new Map(data.accounts.map((a) => [a.id, a]));
   const listedTwice = grouping === "group" && sections.reduce((n, s) => n + s.accountIds.length, 0) > data.accounts.length;
-  const chartId = useId();
+  const totalBodyId = useId();
   const syncAll = useSyncAllAction();
 
   return (
@@ -184,29 +184,23 @@ function AccountsPage() {
               <h2 id="accounts-total-title" className="kpi-label">
                 {t("accounts.total")}
               </h2>
-              {data.timeline && <FoldToggle fold="konten-verlauf" controls={chartId} name={t("accounts.detail.history")} />}
+              <FoldToggle fold="konten-verlauf" controls={totalBodyId} name={t("accounts.total")} />
             </div>
-            <p className="accounts-total-value">
-              <Balance cents={data.totalCents} unit />
-            </p>
-            <p className="muted small">
-              {[
-                t("accounts.count", { count: data.accounts.length }),
-                data.withoutBalance > 0 && t("accounts.withoutBalance", { count: data.withoutBalance }),
-                listedTwice && t("accounts.totalHint"),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {data.timeline && (
-              <BalanceTimeline
-                title={t("timeline.totalTitle")}
-                timeline={data.timeline}
-                transfers="excluded"
-                fold="konten-verlauf"
-                bodyId={chartId}
-              />
-            )}
+            <FoldBody fold="konten-verlauf" id={totalBodyId} className="accounts-total-body">
+              <p className="accounts-total-value">
+                <Balance cents={data.totalCents} unit />
+              </p>
+              <p className="muted small">
+                {[
+                  t("accounts.count", { count: data.accounts.length }),
+                  data.withoutBalance > 0 && t("accounts.withoutBalance", { count: data.withoutBalance }),
+                  listedTwice && t("accounts.totalHint"),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {data.timeline && <BalanceTimeline title={t("timeline.totalTitle")} timeline={data.timeline} transfers="excluded" />}
+            </FoldBody>
           </section>
           {sections.map((section) => (
             <AccountSection

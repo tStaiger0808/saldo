@@ -134,6 +134,31 @@ async function expectChartFolded(card: ReturnType<Page["getByRole"]>) {
   await expect(card.getByText("Ausgänge")).toBeVisible();
 }
 
+/** The overview's total folds as a whole: only its title stays. */
+async function foldTotal(card: ReturnType<Page["getByRole"]>) {
+  const toggle = card.getByRole("button", { name: "Gesamtsaldo einklappen" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(card.getByRole("slider")).toBeVisible();
+  await toggle.click();
+  await expectTotalFolded(card);
+}
+
+async function expectTotalFolded(card: ReturnType<Page["getByRole"]>) {
+  await expect(card.getByRole("button", { name: "Gesamtsaldo ausklappen" })).toHaveAttribute("aria-expanded", "false");
+  await expect(card.getByRole("heading", { name: "Gesamtsaldo" })).toBeVisible();
+  await expect(card.locator(".accounts-total-value")).toBeHidden();
+  await expect(card.getByText("5 Konten")).toBeHidden();
+  await expect(card.locator(".timeline-period")).toBeHidden();
+  await expect(card.getByRole("slider")).toBeHidden();
+}
+
+async function unfoldTotal(card: ReturnType<Page["getByRole"]>) {
+  await card.getByRole("button", { name: "Gesamtsaldo ausklappen" }).click();
+  await expect(card.getByRole("button", { name: "Gesamtsaldo einklappen" })).toHaveAttribute("aria-expanded", "true");
+  await expect(card.locator(".accounts-total-value")).toBeVisible();
+  await expect(card.getByRole("slider")).toBeVisible();
+}
+
 async function unfoldChart(card: ReturnType<Page["getByRole"]>) {
   await card.getByRole("button", { name: "Saldoverlauf ausklappen" }).click();
   await expect(card.getByRole("button", { name: "Saldoverlauf einklappen" })).toHaveAttribute("aria-expanded", "true");
@@ -149,21 +174,19 @@ async function beforeHydration(path: string, check: (preview: Page) => Promise<v
   await preview.close();
 }
 
-test("the balance chart folds on the overview and on account pages, each remembered across reloads", async () => {
+test("the total folds whole on the overview and the chart on account pages, each remembered across reloads", async () => {
   await page.goto("/konten");
   const total = page.getByRole("region", { name: "Gesamtsaldo" });
-  await foldChart(total);
-  await expect(total).toContainText("5 Konten");
-  await expect(total.locator(".accounts-total-value")).toBeVisible();
+  await foldTotal(total);
   await page.reload();
-  await expectChartFolded(total);
+  await expectTotalFolded(total);
   await total.getByRole("heading", { name: "Gesamtsaldo" }).click({ force: true, delay: 200 });
-  await expect(total.getByRole("button", { name: "Saldoverlauf einklappen" })).toHaveAttribute("aria-expanded", "true");
+  await expect(total.getByRole("button", { name: "Gesamtsaldo einklappen" })).toHaveAttribute("aria-expanded", "true");
   await total.getByRole("heading", { name: "Gesamtsaldo" }).click({ force: true, delay: 200 });
-  await expectChartFolded(total);
+  await expectTotalFolded(total);
   await beforeHydration("/konten", async (preview) => {
-    await expect(preview.locator(".accounts-total .timeline-period")).toBeVisible();
-    await expect(preview.locator(".accounts-total .timeline-body")).toBeHidden();
+    await expect(preview.getByRole("heading", { name: "Gesamtsaldo" })).toBeVisible();
+    await expect(preview.locator(".accounts-total-body")).toBeHidden();
   });
 
   await page.getByRole("link", { name: new RegExp(ACCOUNT) }).click();
@@ -183,7 +206,7 @@ test("the balance chart folds on the overview and on account pages, each remembe
   });
 
   await page.goto("/konten");
-  await expectChartFolded(total);
+  await expectTotalFolded(total);
   // Earlier specs may list it in two groups.
   await page
     .getByRole("link", { name: /^ING Extra-Konto/ })
@@ -212,10 +235,10 @@ test("the balance chart folds on the overview and on account pages, each remembe
   await page.goto(detail);
   await unfoldChart(page.getByRole("region", { name: "Saldoverlauf" }));
   await page.goto("/konten");
-  await expectChartFolded(total);
-  await unfoldChart(total);
+  await expectTotalFolded(total);
+  await unfoldTotal(total);
   await page.reload();
-  await expect(total.getByRole("button", { name: "Saldoverlauf einklappen" })).toHaveAttribute("aria-expanded", "true");
+  await expect(total.getByRole("button", { name: "Gesamtsaldo einklappen" })).toHaveAttribute("aria-expanded", "true");
 });
 
 test("with motion on, a held click on a section title still folds it", async ({ browser }) => {
