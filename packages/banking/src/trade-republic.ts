@@ -201,8 +201,16 @@ const SKIPPED_EVENTS =
   /CREATED$|CANCEL|_FAILED|FAILED_|PENDING|DOCUMENT|REPORT|VERIFICATION|NEW_TR_IBAN|SAVEBACK|ACQUISITION_TRADE_PERK|SECURITIES_TRANSFER/;
 const SKIPPED_EXCEPTIONS = new Set(["INTEREST_PAYOUT_CREATED", "SAVINGS_PLAN_INVOICE_CREATED", "PRIVATE_MARKETS_ORDER_CREATED"]);
 
+const instant = (timestamp: string) => new Date(timestamp.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+
+function berlinTime(timestamp: string, timeZone: string): string | null {
+  const date = instant(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+}
+
 function berlinDay(timestamp: string, timeZone: string): string | null {
-  const date = new Date(timestamp.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+  const date = instant(timestamp);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
@@ -236,6 +244,7 @@ export function mapTimelineItem(input: unknown, timeZone = "Europe/Berlin"): Raw
     .join(" · ");
   return {
     bookingDate: day,
+    bookingTime: berlinTime(item.timestamp, timeZone),
     valueDate: day,
     amountCents,
     currency: item.amount.currency || "EUR",

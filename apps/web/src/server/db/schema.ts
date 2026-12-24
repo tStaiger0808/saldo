@@ -358,6 +358,8 @@ export const transactions = pgTable(
     externalId: text("external_id").notNull(),
     source: text("source").notNull(),
     bookingDate: date("booking_date", { mode: "string" }).notNull(),
+    // Local `HH:MM`; null where the bank only delivers the day.
+    bookingTime: text("booking_time"),
     valueDate: date("value_date", { mode: "string" }),
     amountCents: cents("amount_cents").notNull(),
     currency: text("currency").notNull().default("EUR"),

@@ -122,6 +122,7 @@ export function TransactionDrawer({
         <dt>{t("common.fields.date")}</dt>
         <dd>
           {f.date(txn.bookingDate)}
+          {txn.bookingTime && ` ${txn.bookingTime}`}
           {txn.valueDate && txn.valueDate !== txn.bookingDate && (
             <span className="muted"> · {t("transactions.drawer.valueDate", { date: f.date(txn.valueDate) })}</span>
           )}

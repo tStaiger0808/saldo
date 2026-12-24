@@ -183,6 +183,13 @@
       "when": 1795682953038,
       "tag": "0025_user_tour",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798117996750,
+      "tag": "0026_booking_time",
+      "breakpoints": true
     }
   ]
 }

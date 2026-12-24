@@ -4599,6 +4599,14 @@ fieldset.event-row > legend + * {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.booking-time {
+  font-size: 0.9em;
+}
+@media (min-width: 761px) {
+  .booking-time {
+    display: block;
+  }
+}
 .booking-title {
   display: inline-flex;
   flex-wrap: wrap;

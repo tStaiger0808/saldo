@@ -79,6 +79,7 @@ describe("Trade Republic data", () => {
     expect(snapshot.bookings).toEqual([
       {
         bookingDate: "2026-11-14",
+        bookingTime: "19:05",
         valueDate: "2026-11-14",
         amountCents: -2345,
         currency: "EUR",
@@ -93,7 +94,13 @@ describe("Trade Republic data", () => {
         providerId: "tr:t-plan",
       }),
       // 23:30 UTC on 31 October is 1 November in Berlin.
-      expect.objectContaining({ bookingDate: "2026-11-01", amountCents: 412, purpose: "Zinsen", providerId: "tr:t-interest" }),
+      expect.objectContaining({
+        bookingDate: "2026-11-01",
+        bookingTime: "00:30",
+        amountCents: 412,
+        purpose: "Zinsen",
+        providerId: "tr:t-interest",
+      }),
     ]);
     expect(snapshot.holdings).toEqual([
       {

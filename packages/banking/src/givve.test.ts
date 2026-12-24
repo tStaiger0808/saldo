@@ -105,6 +105,7 @@ describe("givve", () => {
       ["givve:g1", -5330, "REWE"],
       ["givve:g2", 5000, "Aufladung"],
     ]);
+    expect(bookings.map((b) => b.bookingTime)).toEqual(["12:00", "08:00"]);
     expect(fake.calls.at(-1)?.query.get("filter[latest_booked_at][$gte]")).toBe("2026-10-01T00:00:00Z");
   });
 

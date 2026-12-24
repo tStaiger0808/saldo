@@ -118,6 +118,9 @@ describe("bookings and statistics with groups", () => {
       2,
     );
     expect((await importBookings(db(), account?.id ?? -1, [booking], "eb")).ids).toEqual([]);
+    await importBookings(db(), account?.id ?? -1, [{ ...booking, bookingTime: "09:41" }], "eb");
+    const timed = await db().select().from(transactions).where(eq(transactions.bookingTime, "09:41"));
+    expect(timed).toHaveLength(1);
     const [stored] = await db().select().from(transactions).where(eq(transactions.externalId, "eb:id:p1"));
     expect(stored).toMatchObject({ currency: "XXX", counterpartyIban: null });
     const csv = await exportCsv(db(), admin, { q: "HYPERLINK" });

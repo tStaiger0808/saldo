@@ -205,7 +205,10 @@ export function BookingTable({
               data-unread={txn.isUnread || undefined}
               data-in-window={(marked && inWindow(txn.bookingDate, marked)) || undefined}
             >
-              <td className="booking-date">{f.date(txn.bookingDate)}</td>
+              <td className="booking-date">
+                {f.date(txn.bookingDate)}
+                {txn.bookingTime && <span className="booking-time"> {txn.bookingTime}</span>}
+              </td>
               <td className="booking-party">
                 <span className="cell-main">
                   <span className="booking-title">
