@@ -1602,7 +1602,12 @@ export const it = {
       productVersionFormat: "Solo lettere, cifre e punti.",
       productVersionLabel: "Versione del prodotto",
       productVersionHint: "Facoltativa; lascia vuoto per 1.0.",
-      unofficialTitle: "Accessi non ufficiali",
+      accessTitle: "Accessi",
+      setUp: "Configura",
+      setUpTitle: "Configura {name}",
+      turnOn: "Attiva",
+      turnOff: "Disattiva",
+      change: "Modifica",
       unofficialIntro:
         "Per fornitori senza accesso PSD2 o FinTS. Restano disattivati finché un super-utente non li attiva qui consapevolmente, e i loro collegamenti all’inizio vengono sincronizzati solo su richiesta.",
       unofficialOn: "{name} è attivo.",
@@ -1657,7 +1662,7 @@ export const it = {
       deleted: "Collegamento bancario «{name}» eliminato. Conti e movimenti restano.",
       overviewTitle: "Tutti i collegamenti bancari",
       overviewIntro:
-        "Ogni collegamento appartiene alla persona che l’ha creato. Dal menu (⋯) sincronizzi, rinnovi l’autorizzazione, pianifichi o scolleghi – qui o nella pagina «Conti».",
+        "Ogni collegamento appartiene alla persona che l’ha creato. Dal menu (⋯) sincronizzi, rinnovi l’autorizzazione o scolleghi – qui o nella pagina «Conti».",
       ownedBy: "di {owner}",
       add: "Aggiungi collegamento bancario",
       needProductId: "Salva prima il numero di registrazione del prodotto.",
@@ -1675,6 +1680,8 @@ export const it = {
         title: "Sincronizzazione automatica",
         statusOn: "Attiva",
         statusOff: "Disattivata",
+        summaryOn: "Ogni giorno alle {times}, per tutti i collegamenti tranne quelli sincronizzati solo a mano.",
+        summaryOff: "Saldo non sincronizza da solo; la sincronizzazione avviene solo con «Sincronizza i conti».",
         intro:
           "A questi orari Saldo sincronizza tutti i collegamenti bancari configurati, compresi quelli privati dei membri. I collegamenti sincronizzati solo manualmente (saltati in «Sincronizza i conti») restano esclusi.",
         daily: "Sincronizza automaticamente ogni giorno",

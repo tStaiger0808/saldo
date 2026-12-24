@@ -1629,7 +1629,12 @@ export const fr = {
       productVersionFormat: "Uniquement des lettres, des chiffres et des points.",
       productVersionLabel: "Version du produit",
       productVersionHint: "Facultatif\u202f; laisser vide pour 1.0.",
-      unofficialTitle: "Accès non officiels",
+      accessTitle: "Accès",
+      setUp: "Configurer",
+      setUpTitle: "Configurer {name}",
+      turnOn: "Activer",
+      turnOff: "Désactiver",
+      change: "Modifier",
       unofficialIntro:
         "Pour les fournisseurs sans accès DSP2 ni FinTS. Ils restent désactivés jusqu’à ce qu’un super-utilisateur les active ici en connaissance de cause, et leurs connexions ne sont d’abord synchronisées que sur demande.",
       unofficialOn: "{name} est activé.",
@@ -1684,7 +1689,7 @@ export const fr = {
       deleted: "Connexion bancaire «\u202f{name}\u202f» supprimée. Les comptes et les opérations sont conservés.",
       overviewTitle: "Toutes les connexions bancaires",
       overviewIntro:
-        "Chaque connexion appartient à la personne qui l’a créée. Le menu (⋯) permet de synchroniser, de renouveler l’autorisation, de planifier ou de déconnecter – ici ou sur la page «\u202fComptes\u202f».",
+        "Chaque connexion appartient à la personne qui l’a créée. Le menu (⋯) permet de synchroniser, de renouveler l’autorisation ou de déconnecter – ici ou sur la page «\u202fComptes\u202f».",
       ownedBy: "de {owner}",
       add: "Ajouter une connexion bancaire",
       needProductId: "Veuillez d’abord enregistrer le numéro d’enregistrement du produit.",
@@ -1702,6 +1707,8 @@ export const fr = {
         title: "Synchronisation automatique",
         statusOn: "Activée",
         statusOff: "Désactivée",
+        summaryOn: "Tous les jours à {times}, pour toutes les connexions sauf celles synchronisées uniquement à la main.",
+        summaryOff: "Saldo ne synchronise pas tout seul ; la synchronisation passe uniquement par « Synchroniser les comptes ».",
         intro:
           "À ces horaires, Saldo synchronise toutes les connexions bancaires configurées, y compris les connexions privées des membres. Les connexions synchronisées uniquement à la main (ignorées dans «\u202fSynchroniser les comptes\u202f») sont exclues.",
         daily: "Synchroniser automatiquement chaque jour",

@@ -1602,7 +1602,12 @@ export const de = {
       productVersionFormat: "Nur Buchstaben, Ziffern und Punkte.",
       productVersionLabel: "Produktversion",
       productVersionHint: "Optional; leer lassen für 1.0.",
-      unofficialTitle: "Inoffizielle Zugänge",
+      accessTitle: "Zugänge",
+      setUp: "Einrichten",
+      setUpTitle: "{name} einrichten",
+      turnOn: "Einschalten",
+      turnOff: "Ausschalten",
+      change: "Ändern",
       unofficialIntro:
         "Für Anbieter ohne PSD2- oder FinTS-Zugang. Sie bleiben aus, bis ein Super-User sie hier bewusst einschaltet, und ihre Verbindungen werden zunächst nur auf Anforderung abgerufen.",
       unofficialOn: "{name} ist eingeschaltet.",
@@ -1657,7 +1662,7 @@ export const de = {
       deleted: "Bankverbindung „{name}“ gelöscht. Die Konten und Buchungen bleiben.",
       overviewTitle: "Alle Bankverbindungen",
       overviewIntro:
-        "Jede Verbindung gehört der Person, die sie angelegt hat. Über das Menü (⋯) rufst du ab, erneuerst die Freigabe, planst Abrufe oder trennst die Verbindung – hier oder auf der Seite „Konten“.",
+        "Jede Verbindung gehört der Person, die sie angelegt hat. Über das Menü (⋯) rufst du ab, erneuerst die Freigabe oder trennst die Verbindung – hier oder auf der Seite „Konten“.",
       ownedBy: "von {owner}",
       add: "Bankverbindung hinzufügen",
       needProductId: "Bitte zuerst die Produktregistrierungsnummer speichern.",
@@ -1675,6 +1680,8 @@ export const de = {
         title: "Automatischer Abruf",
         statusOn: "An",
         statusOff: "Aus",
+        summaryOn: "Täglich um {times} Uhr, für alle Verbindungen außer den nur manuell abgerufenen.",
+        summaryOff: "Saldo ruft nicht von selbst ab; abgerufen wird nur über „Konten abrufen“.",
         intro:
           "Saldo ruft zu diesen Uhrzeiten alle eingerichteten Bankverbindungen ab, auch die privaten der Mitglieder. Verbindungen, die nur manuell abgerufen werden (bei „Konten abrufen“ übersprungen), bleiben außen vor.",
         daily: "Täglich automatisch abrufen",

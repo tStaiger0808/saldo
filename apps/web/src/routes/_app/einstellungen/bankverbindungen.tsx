@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { ConnectionMenu } from "../../../components/AccountActions.tsx";
 import { BankBadge, connectionLogoUrl } from "../../../components/AccountBits.tsx";
 import {
@@ -7,12 +7,13 @@ import {
   type BankingSettings,
   type Connection,
   coveredText,
-  type Provider,
+  Footer,
   providerName,
   type UnofficialProvider,
   UnofficialWarning,
 } from "../../../components/BankDialogs.tsx";
 import { CopyButton } from "../../../components/Bits.tsx";
+import { FormDialog } from "../../../components/Dialog.tsx";
 import { Field } from "../../../components/Field.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { Banner, NoticeBanner, Status, type StatusTone, Tag } from "../../../components/Status.tsx";
@@ -43,64 +44,184 @@ export const Route = createFileRoute("/_app/einstellungen/bankverbindungen")({
   component: BankingSection,
 });
 
+type DialogKind = "enable_banking" | "fints" | UnofficialProvider | "schedule";
+
 function BankingSection() {
   const { settings, connections } = Route.useLoaderData();
   const { notice, setNotice, clear } = useNotice();
+  const [dialog, setDialog] = useState<DialogKind | null>(null);
   const t = useT();
-  const ready = (provider: Provider) => settings.available.includes(provider);
+  const close = () => setDialog(null);
+  const done = (n: Notice) => {
+    setDialog(null);
+    setNotice(n);
+  };
 
   return (
     <>
       <NoticeBanner notice={notice} onClose={clear} />
       <p className="muted measure">{t("banking.page.intro")}</p>
-      <section className="card" aria-labelledby="eb-title">
-        <ProviderHead id="eb-title" provider="enable_banking" ready={ready("enable_banking")} />
-        <EnableBankingSettings settings={settings} onNotice={setNotice} />
-      </section>
-      <section className="card" aria-labelledby="fints-title">
-        <ProviderHead id="fints-title" provider="fints" ready={ready("fints")} />
-        <FintsSettings settings={settings} onNotice={setNotice} />
-      </section>
-      <section className="card" aria-labelledby="unofficial-title">
+      <section className="card" aria-labelledby="access-title">
         <div className="card-head">
-          <h2 id="unofficial-title">{t("banking.page.unofficialTitle")}</h2>
+          <h2 id="access-title">{t("banking.page.accessTitle")}</h2>
         </div>
-        <p className="muted measure">{t("banking.page.unofficialIntro")}</p>
-        <div className="stack">
-          <UnofficialSettings provider="trade_republic" enabled={settings.unofficial.trade_republic} onNotice={setNotice} />
-          <UnofficialSettings provider="givve" enabled={settings.unofficial.givve} onNotice={setNotice} />
-        </div>
-      </section>
-      <section className="card" aria-labelledby="schedule-title">
-        <div className="card-head">
-          <h2 id="schedule-title">{t("banking.page.schedule.title")}</h2>
-          <Status tone={settings.schedule.enabled ? "ok" : "neutral"} inline>
-            {settings.schedule.enabled ? t("banking.page.schedule.statusOn") : t("banking.page.schedule.statusOff")}
-          </Status>
-        </div>
-        <p className="muted measure">{t("banking.page.schedule.intro")}</p>
-        <SyncScheduleSettings schedule={settings.schedule} timeZone={settings.serverTimeZone} onNotice={setNotice} />
+        <ul className="list">
+          <ProviderRow provider="enable_banking" settings={settings} onOpen={() => setDialog("enable_banking")} />
+          <ProviderRow provider="fints" settings={settings} onOpen={() => setDialog("fints")} />
+          <UnofficialRow provider="trade_republic" enabled={settings.unofficial.trade_republic} onOpen={setDialog} onNotice={setNotice} />
+          <UnofficialRow provider="givve" enabled={settings.unofficial.givve} onOpen={setDialog} onNotice={setNotice} />
+          <ScheduleRow schedule={settings.schedule} onOpen={() => setDialog("schedule")} />
+        </ul>
       </section>
       <Connections connections={connections} schedule={settings.schedule} onNotice={setNotice} />
+      {dialog === "enable_banking" && <EnableBankingDialog settings={settings} onClose={close} onDone={done} />}
+      {dialog === "fints" && <FintsDialog settings={settings} onClose={close} onDone={done} />}
+      {(dialog === "trade_republic" || dialog === "givve") && <UnofficialDialog provider={dialog} onClose={close} onDone={done} />}
+      {dialog === "schedule" && (
+        <ScheduleDialog schedule={settings.schedule} timeZone={settings.serverTimeZone} onClose={close} onDone={done} />
+      )}
     </>
   );
 }
 
-function ProviderHead({ id, provider, ready }: { id: string; provider: "enable_banking" | "fints"; ready: boolean }) {
+/** One line per access: what it is, whether it works, and the one thing to do with it. */
+function AccessRow({
+  name,
+  brand = false,
+  description,
+  status,
+  action,
+}: {
+  name: string;
+  brand?: boolean;
+  description: string;
+  status: { tone: StatusTone; text: string; detail?: string };
+  action: ReactNode;
+}) {
+  return (
+    <li className="list-row">
+      <span className="list-main">
+        <span className="list-title">
+          <span className={brand ? "brand-name" : undefined}>{name}</span>
+          <Status tone={status.tone} emphasis={status.tone === "danger" ? "urgent" : undefined} inline detail={status.detail}>
+            {status.text}
+          </Status>
+        </span>
+        <span className="list-sub">{description}</span>
+      </span>
+      <span className="list-actions">{action}</span>
+    </li>
+  );
+}
+
+function RowButton({ label, name, primary = false, onClick }: { label: string; name: string; primary?: boolean; onClick: () => void }) {
   const t = useT();
   return (
-    <>
-      <div className="card-head">
-        <h2 id={id} className="brand-name">
-          {providerName(t, provider)}
-        </h2>
-        <Status tone={ready ? "ok" : "neutral"} inline>
-          {ready ? t("banking.page.providerReady") : t("banking.page.providerOff")}
-        </Status>
-      </div>
-      <p className="muted measure">{t(`banking.providers.${provider}.description`)}</p>
-      <ProviderSetup provider={provider} ready={ready} />
-    </>
+    <button type="button" className={primary ? "btn btn-sm btn-primary" : "btn btn-sm"} aria-haspopup="dialog" onClick={onClick}>
+      {label}
+      <span className="visually-hidden">{t("banking.nameSuffix", { name })}</span>
+    </button>
+  );
+}
+
+const CHECK_TONES: Record<"ok" | "inactive" | "invalid", StatusTone> = { ok: "ok", inactive: "warn", invalid: "danger" };
+
+function ProviderRow({
+  provider,
+  settings,
+  onOpen,
+}: {
+  provider: "enable_banking" | "fints";
+  settings: BankingSettings;
+  onOpen: () => void;
+}) {
+  const { t, f } = useI18n();
+  const ready = settings.available.includes(provider);
+  const name = providerName(t, provider);
+  const check = provider === "enable_banking" ? settings.enableBanking.check : null;
+  const status = !ready
+    ? { tone: "neutral" as const, text: t("banking.page.providerOff") }
+    : check && check.status !== "ok"
+      ? {
+          tone: CHECK_TONES[check.status],
+          text: t(`banking.page.checkStatus.${check.status}`),
+          detail: t("banking.page.checkedAt", { date: f.dateTime(check.checkedAt) }),
+        }
+      : { tone: "ok" as const, text: t("banking.page.providerReady") };
+  return (
+    <AccessRow
+      name={name}
+      brand
+      description={t(`banking.providers.${provider}.description`)}
+      status={status}
+      action={<RowButton label={ready ? t("common.edit") : t("banking.page.setUp")} name={name} primary={!ready} onClick={onOpen} />}
+    />
+  );
+}
+
+/** Off by default; turning one on takes the confirmed warning in a dialog, turning it off works at once. */
+function UnofficialRow({
+  provider,
+  enabled,
+  onOpen,
+  onNotice,
+}: {
+  provider: UnofficialProvider;
+  enabled: boolean;
+  onOpen: (provider: UnofficialProvider) => void;
+  onNotice: (n: Notice) => void;
+}) {
+  const t = useT();
+  const save = useAction(setUnofficialProviderFn);
+  const name = providerName(t, provider);
+
+  async function turnOff() {
+    const result = await save.run({ data: { provider, enabled: false, acknowledged: false } });
+    if (result.ok) onNotice({ tone: "ok", text: t("banking.page.unofficialOff", { name }) });
+    else if (save.error) onNotice({ tone: "danger", text: save.error });
+  }
+
+  return (
+    <AccessRow
+      name={name}
+      description={t(`banking.providers.${provider}.description`)}
+      status={
+        enabled
+          ? { tone: "warn", text: t("banking.page.unofficialEnabled") }
+          : { tone: "neutral", text: t("banking.page.unofficialDisabled") }
+      }
+      action={
+        enabled ? (
+          <button type="button" className="btn btn-sm" disabled={save.busy} aria-busy={save.busy} onClick={turnOff}>
+            {t("banking.page.turnOff")}
+            <span className="visually-hidden">{t("banking.nameSuffix", { name })}</span>
+          </button>
+        ) : (
+          <RowButton label={t("banking.page.turnOn")} name={name} onClick={() => onOpen(provider)} />
+        )
+      }
+    />
+  );
+}
+
+function ScheduleRow({ schedule, onOpen }: { schedule: BankingSettings["schedule"]; onOpen: () => void }) {
+  const t = useT();
+  const name = t("banking.page.schedule.title");
+  return (
+    <AccessRow
+      name={name}
+      description={
+        schedule.enabled
+          ? t("banking.page.schedule.summaryOn", { times: schedule.times.join(", ") })
+          : t("banking.page.schedule.summaryOff")
+      }
+      status={
+        schedule.enabled
+          ? { tone: "ok", text: t("banking.page.schedule.statusOn") }
+          : { tone: "neutral", text: t("banking.page.schedule.statusOff") }
+      }
+      action={<RowButton label={t("banking.page.change")} name={name} onClick={onOpen} />}
+    />
   );
 }
 
@@ -156,81 +277,61 @@ function ProviderSetup({ provider, ready }: { provider: "enable_banking" | "fint
   );
 }
 
-/** Off by default; enabling takes the confirmed warning, and the provider is then offered to everyone who connects a bank. */
-function UnofficialSettings({
+function UnofficialDialog({
   provider,
-  enabled,
-  onNotice,
+  onClose,
+  onDone,
 }: {
   provider: UnofficialProvider;
-  enabled: boolean;
-  onNotice: (n: Notice) => void;
+  onClose: () => void;
+  onDone: (n: Notice) => void;
 }) {
   const t = useT();
-  const id = useId();
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const save = useAction(setUnofficialProviderFn);
   const name = providerName(t, provider);
 
-  async function apply(next: boolean) {
-    if (next && !accepted) {
+  async function submit() {
+    if (!accepted) {
       setError(t("banking.unofficial.acceptRequired"));
       return;
     }
-    const result = await save.run({ data: { provider, enabled: next, acknowledged: next } });
-    if (!result.ok) return;
-    setAccepted(false);
-    onNotice({ tone: "ok", text: next ? t("banking.page.unofficialOn", { name }) : t("banking.page.unofficialOff", { name }) });
+    const result = await save.run({ data: { provider, enabled: true, acknowledged: true } });
+    if (result.ok) onDone({ tone: "ok", text: t("banking.page.unofficialOn", { name }) });
   }
 
   return (
-    <section className="stack-sm" aria-labelledby={`${id}-title`}>
-      <div className="row-between">
-        <h3 id={`${id}-title`}>{name}</h3>
-        <Status tone={enabled ? "warn" : "neutral"} inline>
-          {enabled ? t("banking.page.providerReady") : t("banking.page.providerOff")}
-        </Status>
-      </div>
-      <p className="muted measure">{t(`banking.providers.${provider}.description`)}</p>
+    <FormDialog
+      title={t("banking.page.enable", { name })}
+      variant="wide"
+      onClose={onClose}
+      onSubmit={submit}
+      footer={<Footer busy={save.busy} label={t("banking.page.enable", { name })} onClose={onClose} />}
+    >
       {save.error && <Banner tone="danger">{save.error}</Banner>}
-      {enabled ? (
-        <div className="actions">
-          <button type="button" className="btn" disabled={save.busy} aria-busy={save.busy} onClick={() => apply(false)}>
-            {t("banking.page.disable", { name })}
-          </button>
-        </div>
-      ) : (
-        <>
-          <UnofficialWarning provider={provider} />
-          <AcceptField
-            checked={accepted}
-            error={error}
-            onChange={(value) => {
-              setAccepted(value);
-              setError(undefined);
-            }}
-          />
-          <div className="actions">
-            <button type="button" className="btn btn-primary" disabled={save.busy} aria-busy={save.busy} onClick={() => apply(true)}>
-              {t("banking.page.enable", { name })}
-            </button>
-          </div>
-        </>
-      )}
-    </section>
+      <p className="muted measure">{t("banking.page.unofficialIntro")}</p>
+      <UnofficialWarning provider={provider} />
+      <AcceptField
+        checked={accepted}
+        error={error}
+        onChange={(value) => {
+          setAccepted(value);
+          setError(undefined);
+        }}
+      />
+    </FormDialog>
   );
 }
 
-function FintsSettings({ settings, onNotice }: { settings: BankingSettings; onNotice: (n: Notice) => void }) {
+function FintsDialog({ settings, onClose, onDone }: { settings: BankingSettings; onClose: () => void; onDone: (n: Notice) => void }) {
   const [productId, setProductId] = useState(settings.fints.productId ?? "");
   const [version, setVersion] = useState(settings.fints.productVersion ?? "");
   const { form, errors, check, clear } = useFormErrors<{ productId: string; version: string }>();
   const save = useAction(saveFintsSettingsFn);
   const t = useT();
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit() {
     if (
       !check({
         productId: /^[A-Za-z0-9]{1,25}$/.test(productId.trim()) ? undefined : t("banking.page.productIdFormat"),
@@ -239,12 +340,20 @@ function FintsSettings({ settings, onNotice }: { settings: BankingSettings; onNo
     )
       return;
     const result = await save.run({ data: { productId: productId.trim(), productVersion: version.trim() } });
-    if (result.ok) onNotice({ tone: "ok", text: t("banking.page.productIdSaved") });
+    if (result.ok) onDone({ tone: "ok", text: t("banking.page.productIdSaved") });
   }
 
   return (
-    <form ref={form} className="stack" noValidate onSubmit={submit}>
+    <FormDialog
+      title={t("banking.page.setUpTitle", { name: providerName(t, "fints") })}
+      variant="wide"
+      onClose={onClose}
+      onSubmit={submit}
+      formRef={form}
+      footer={<Footer busy={save.busy} label={t("common.save")} onClose={onClose} />}
+    >
       {save.error && <Banner tone="danger">{save.error}</Banner>}
+      <ProviderSetup provider="fints" ready={settings.available.includes("fints")} />
       <Field label={t("banking.page.productIdLabel")} hint={t("banking.page.productIdHint")} error={errors.productId}>
         {(control) => (
           <input
@@ -276,18 +385,20 @@ function FintsSettings({ settings, onNotice }: { settings: BankingSettings; onNo
           />
         )}
       </Field>
-      <div className="actions">
-        <button type="submit" className="btn btn-primary" disabled={save.busy} aria-busy={save.busy}>
-          {t("common.save")}
-        </button>
-      </div>
-    </form>
+    </FormDialog>
   );
 }
 
-const CHECK_TONES: Record<"ok" | "inactive" | "invalid", StatusTone> = { ok: "ok", inactive: "warn", invalid: "danger" };
-
-function EnableBankingSettings({ settings, onNotice }: { settings: BankingSettings; onNotice: (n: Notice) => void }) {
+/** Stays open when the check finds a problem, so its result and "Erneut prüfen" are right there. */
+function EnableBankingDialog({
+  settings,
+  onClose,
+  onDone,
+}: {
+  settings: BankingSettings;
+  onClose: () => void;
+  onDone: (n: Notice) => void;
+}) {
   const redirectId = useId();
   const [appId, setAppId] = useState(settings.enableBanking.appId ?? "");
   const [key, setKey] = useState("");
@@ -297,11 +408,11 @@ function EnableBankingSettings({ settings, onNotice }: { settings: BankingSettin
   const { form, errors, check, clear } = useFormErrors<{ appId: string; key: string }>();
   const save = useAction(saveEnableBankingSettingsFn);
   const recheck = useAction(recheckEnableBankingFn);
+  const [warning, setWarning] = useState<string | null>(null);
   const { t, f } = useI18n();
   const result = settings.enableBanking.check;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit() {
     if (
       !check({
         appId: appId.trim() ? undefined : t("banking.page.appIdRequired"),
@@ -313,11 +424,22 @@ function EnableBankingSettings({ settings, onNotice }: { settings: BankingSettin
     if (!saved.ok) return;
     setKey("");
     setKeyFile(null);
-    onNotice({ tone: saved.value.status === "ok" ? "ok" : "warn", text: saved.value.message });
+    if (saved.value.status === "ok") onDone({ tone: "ok", text: saved.value.message });
+    else setWarning(saved.value.message);
   }
 
   return (
-    <div className="stack">
+    <FormDialog
+      title={t("banking.page.setUpTitle", { name: providerName(t, "enable_banking") })}
+      variant="wide"
+      onClose={onClose}
+      onSubmit={submit}
+      formRef={form}
+      footer={<Footer busy={save.busy} label={t("banking.page.saveAndCheck")} onClose={onClose} />}
+    >
+      {save.error && <Banner tone="danger">{save.error}</Banner>}
+      {warning && <Banner tone="warn">{warning}</Banner>}
+      <ProviderSetup provider="enable_banking" ready={settings.available.includes("enable_banking")} />
       <div className="field">
         <label className="field-label" htmlFor={redirectId}>
           {t("banking.page.redirectUrl")}
@@ -330,104 +452,96 @@ function EnableBankingSettings({ settings, onNotice }: { settings: BankingSettin
           {t("banking.page.redirectHint")}
         </span>
       </div>
-      <form ref={form} className="stack" noValidate onSubmit={submit}>
-        {save.error && <Banner tone="danger">{save.error}</Banner>}
-        <Field label={t("banking.page.appId")} error={errors.appId}>
-          {(control) => (
-            <input
-              {...control}
-              className="mono"
-              value={appId}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => {
-                setAppId(event.target.value);
-                clear("appId");
-              }}
-            />
-          )}
-        </Field>
-        <fieldset className="field">
-          <legend className="field-label">{t("banking.page.privateKey")}</legend>
-          <div className="segmented">
-            <button type="button" aria-pressed={keyInput === "text"} onClick={() => setKeyInput("text")}>
-              {t("banking.page.pasteText")}
-            </button>
-            <button type="button" aria-pressed={keyInput === "file"} onClick={() => setKeyInput("file")}>
-              {t("banking.page.uploadFile")}
-            </button>
-          </div>
-          {keyInput === "text" ? (
-            <Field
-              label={t("banking.page.keyAsText")}
-              hideLabel
-              hint={settings.enableBanking.keySet ? t("banking.page.keyStoredText") : t("banking.page.keyTextHint")}
-              error={errors.key}
-            >
-              {(control) => (
-                <textarea
+      <Field label={t("banking.page.appId")} error={errors.appId}>
+        {(control) => (
+          <input
+            {...control}
+            className="mono"
+            value={appId}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => {
+              setAppId(event.target.value);
+              clear("appId");
+            }}
+          />
+        )}
+      </Field>
+      <fieldset className="field">
+        <legend className="field-label">{t("banking.page.privateKey")}</legend>
+        <div className="segmented">
+          <button type="button" aria-pressed={keyInput === "text"} onClick={() => setKeyInput("text")}>
+            {t("banking.page.pasteText")}
+          </button>
+          <button type="button" aria-pressed={keyInput === "file"} onClick={() => setKeyInput("file")}>
+            {t("banking.page.uploadFile")}
+          </button>
+        </div>
+        {keyInput === "text" ? (
+          <Field
+            label={t("banking.page.keyAsText")}
+            hideLabel
+            hint={settings.enableBanking.keySet ? t("banking.page.keyStoredText") : t("banking.page.keyTextHint")}
+            error={errors.key}
+          >
+            {(control) => (
+              <textarea
+                {...control}
+                className="mono"
+                value={key}
+                spellCheck={false}
+                placeholder="-----BEGIN PRIVATE KEY-----"
+                onChange={(event) => {
+                  setKey(event.target.value);
+                  setKeyFile(null);
+                  clear("key");
+                }}
+              />
+            )}
+          </Field>
+        ) : (
+          <Field
+            label={t("banking.page.keyFile")}
+            hideLabel
+            hint={keyFile ? undefined : settings.enableBanking.keySet ? t("banking.page.keyStoredFile") : t("banking.page.keyFileHint")}
+            error={fileError ?? errors.key}
+          >
+            {(control) => (
+              <div className="file-picker">
+                <input
                   {...control}
-                  className="mono"
-                  value={key}
-                  spellCheck={false}
-                  placeholder="-----BEGIN PRIVATE KEY-----"
-                  onChange={(event) => {
-                    setKey(event.target.value);
-                    setKeyFile(null);
+                  type="file"
+                  className="visually-hidden"
+                  accept=".pem,.key,application/x-pem-file,text/plain"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    setFileError(undefined);
+                    if (!file) return;
+                    // A PEM private key is a few kilobytes; anything far larger is the wrong file.
+                    if (file.size > 16_384) {
+                      setFileError(t("banking.page.fileTooLarge"));
+                      return;
+                    }
+                    const text = (await file.text()).trim();
+                    if (!text.includes("PRIVATE KEY")) {
+                      setFileError(t("banking.page.fileNoKey"));
+                      return;
+                    }
+                    setKey(text);
+                    setKeyFile(file.name);
                     clear("key");
                   }}
                 />
-              )}
-            </Field>
-          ) : (
-            <Field
-              label={t("banking.page.keyFile")}
-              hideLabel
-              hint={keyFile ? undefined : settings.enableBanking.keySet ? t("banking.page.keyStoredFile") : t("banking.page.keyFileHint")}
-              error={fileError ?? errors.key}
-            >
-              {(control) => (
-                <div className="file-picker">
-                  <input
-                    {...control}
-                    type="file"
-                    className="visually-hidden"
-                    accept=".pem,.key,application/x-pem-file,text/plain"
-                    onChange={async (event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      setFileError(undefined);
-                      if (!file) return;
-                      // A PEM private key is a few kilobytes; anything far larger is the wrong file.
-                      if (file.size > 16_384) {
-                        setFileError(t("banking.page.fileTooLarge"));
-                        return;
-                      }
-                      const text = (await file.text()).trim();
-                      if (!text.includes("PRIVATE KEY")) {
-                        setFileError(t("banking.page.fileNoKey"));
-                        return;
-                      }
-                      setKey(text);
-                      setKeyFile(file.name);
-                      clear("key");
-                    }}
-                  />
-                  <label htmlFor={control.id} className="btn">
-                    <Icon name="upload" size={18} /> {keyFile ? t("banking.page.chooseOtherFile") : t("banking.page.chooseFile")}
-                  </label>
-                  <span className={keyFile ? "mono" : "muted"}>{keyFile ?? t("banking.page.noFile")}</span>
-                </div>
-              )}
-            </Field>
-          )}
-        </fieldset>
-        <div className="actions">
-          <button type="submit" className="btn btn-primary" disabled={save.busy} aria-busy={save.busy}>
-            {t("banking.page.saveAndCheck")}
-          </button>
-        </div>
-      </form>
+                <label htmlFor={control.id} className="btn">
+                  <Icon name="upload" size={18} /> {keyFile ? t("banking.page.chooseOtherFile") : t("banking.page.chooseFile")}
+                </label>
+                <span className={keyFile ? "mono" : "muted"}>{keyFile ?? t("banking.page.noFile")}</span>
+              </div>
+            )}
+          </Field>
+        )}
+      </fieldset>
       {result && (
         <section className="stack-sm" aria-labelledby="check-title">
           <div className="row-between">
@@ -456,7 +570,7 @@ function EnableBankingSettings({ settings, onNotice }: { settings: BankingSettin
           </dl>
         </section>
       )}
-    </div>
+    </FormDialog>
   );
 }
 
@@ -490,14 +604,16 @@ function connectionStatus(c: Connection, t: Translate, f: Formatter): { tone: St
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** One schedule for every connection, in the server's timezone; unattended runs stop where a person would be needed. */
-function SyncScheduleSettings({
+function ScheduleDialog({
   schedule,
   timeZone,
-  onNotice,
+  onClose,
+  onDone,
 }: {
   schedule: BankingSettings["schedule"];
   timeZone: string;
-  onNotice: (n: Notice) => void;
+  onClose: () => void;
+  onDone: (n: Notice) => void;
 }) {
   const [enabled, setEnabled] = useState(schedule.enabled);
   const [times, setTimes] = useState<string[]>(schedule.times.length > 0 ? schedule.times : ["07:00"]);
@@ -507,8 +623,7 @@ function SyncScheduleSettings({
   const save = useAction(setSyncScheduleFn);
   const t = useT();
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit() {
     const problems: Record<number, string> = {};
     times.forEach((time, i) => {
       if (!TIME.test(time)) problems[i] = t("banking.page.schedule.timeFormat");
@@ -521,15 +636,23 @@ function SyncScheduleSettings({
     }
     const result = await save.run({ data: { enabled, times } });
     if (!result.ok) return;
-    onNotice({
+    onDone({
       tone: "ok",
       text: result.value.enabled ? t("banking.page.schedule.on", { times: result.value.times.join(", ") }) : t("banking.page.schedule.off"),
     });
   }
 
   return (
-    <form ref={form} className="stack" noValidate onSubmit={submit}>
+    <FormDialog
+      title={t("banking.page.schedule.title")}
+      variant="wide"
+      onClose={onClose}
+      onSubmit={submit}
+      formRef={form}
+      footer={<Footer busy={save.busy} label={t("common.save")} onClose={onClose} />}
+    >
       {save.error && <Banner tone="danger">{save.error}</Banner>}
+      <p className="muted measure">{t("banking.page.schedule.intro")}</p>
       <label className="checkbox">
         <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
         {t("banking.page.schedule.daily")}
@@ -586,12 +709,7 @@ function SyncScheduleSettings({
         <li>{t("banking.page.schedule.ebNote")}</li>
         <li>{t("banking.page.schedule.unofficialNote")}</li>
       </ul>
-      <div className="actions">
-        <button type="submit" className="btn btn-primary" disabled={save.busy} aria-busy={save.busy}>
-          {t("common.save")}
-        </button>
-      </div>
-    </form>
+    </FormDialog>
   );
 }
 

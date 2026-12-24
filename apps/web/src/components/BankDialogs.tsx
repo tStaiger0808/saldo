@@ -50,7 +50,7 @@ export function UnofficialWarning({ provider }: { provider: UnofficialProvider }
   );
 }
 
-function Footer({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
+export function Footer({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
   const t = useT();
   return (
     <>

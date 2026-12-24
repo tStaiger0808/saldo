@@ -1593,7 +1593,12 @@ export const en = {
       productVersionFormat: "Only letters, digits and dots.",
       productVersionLabel: "Product version",
       productVersionHint: "Optional; leave empty for 1.0.",
-      unofficialTitle: "Unofficial accesses",
+      accessTitle: "Accesses",
+      setUp: "Set up",
+      setUpTitle: "Set up {name}",
+      turnOn: "Turn on",
+      turnOff: "Turn off",
+      change: "Change",
       unofficialIntro:
         "For providers without PSD2 or FinTS access. They stay off until a superuser deliberately turns them on here, and their connections are at first only synced on request.",
       unofficialOn: "{name} is on.",
@@ -1648,7 +1653,7 @@ export const en = {
       deleted: "Bank connection “{name}” deleted. The accounts and transactions remain.",
       overviewTitle: "All bank connections",
       overviewIntro:
-        "Each connection belongs to the person who created it. Use the menu (⋯) to sync, renew the authorisation, schedule syncs or disconnect – here or on the “Accounts” page.",
+        "Each connection belongs to the person who created it. Use the menu (⋯) to sync, renew the authorisation or disconnect – here or on the “Accounts” page.",
       ownedBy: "by {owner}",
       add: "Add bank connection",
       needProductId: "Please save the product registration number first.",
@@ -1666,6 +1671,8 @@ export const en = {
         title: "Automatic sync",
         statusOn: "On",
         statusOff: "Off",
+        summaryOn: "Daily at {times}, for all connections except those synced manually only.",
+        summaryOff: "Saldo does not sync by itself; syncing happens only through “Sync accounts”.",
         intro:
           "At these times Saldo syncs every connection that is set up, members’ private ones included. Connections synced only manually (skipped in “Sync accounts”) are left out.",
         daily: "Sync automatically every day",
