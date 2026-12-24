@@ -40,18 +40,34 @@ function shownList(body: Body): Shown | null {
   return json ? (JSON.parse(json) as Shown) : null;
 }
 
+const UNCATEGORIZED_ANSWER =
+  "Überblick\n| | Betrag |\n|---|---|\n| Eingänge | 15.991,00 € |\n| Ausgaben | **18.119,86 €** |\n\n" +
+  "<vorschlaege>\nWas war die größte Ausgabe?\n</vorschlaege>";
+
 /** Answers to questions starting with "Dauert" wait here until the test lets them through. */
 const held: (() => void)[] = [];
 
 /**
  * Searches for "Wofür" questions, shows booking lists for "Zeig" questions and refines the list on screen for
- * follow-ups ("über 50 €", "September"); "Dauert" questions are held back; every other request gets a short text.
+ * follow-ups ("über 50 €", "September"); lists without a category come with a table and follow-ups; "Dauert" questions are held back; every other request gets a short text.
  */
 function answer(request: Body, send: (answer: unknown) => void) {
   const last = request.messages?.at(-1);
   const tools = Array.isArray(request.tools);
+  if (request.messages?.[0]?.content?.includes('"zuordnungen"')) {
+    send({ choices: [{ message: { content: '{"zuordnungen": []}' } }] });
+    return;
+  }
   if (last?.role === "tool") {
-    const result = JSON.parse(last.content ?? "{}") as { shown?: boolean; totals?: { count: number } };
+    const result = JSON.parse(last.content ?? "{}") as {
+      shown?: boolean;
+      filter?: { uncategorized?: boolean };
+      totals?: { count: number };
+    };
+    if (result.filter?.uncategorized) {
+      send({ choices: [{ message: { content: UNCATEGORIZED_ANSWER } }] });
+      return;
+    }
     const text = result.shown
       ? `Ich habe **${result.totals?.count} Buchungen** gefunden.`
       : "Am meisten ging an die **Hausverwaltung Sonnenhalde**.";
@@ -64,7 +80,8 @@ function answer(request: Body, send: (answer: unknown) => void) {
     return;
   }
   const shown = shownList(request);
-  if (tools && question.startsWith("Wofür")) send(toolCall("search_transactions", { query: "Hausverwaltung", limit: 20 }));
+  if (tools && question.includes("ohne Kategorie")) send(toolCall("show_bookings", { uncategorized: true }));
+  else if (tools && question.startsWith("Wofür")) send(toolCall("search_transactions", { query: "Hausverwaltung", limit: 20 }));
   else if (tools && question.startsWith("Zeig")) send(toolCall("show_bookings", { q: "Hausverwaltung", period: "last_12_months" }));
   else if (tools && shown && question.includes("über 50"))
     send(toolCall("show_bookings", { ...shown.filter, amountMinCents: 5_000, sort: "betrag-auf" }));
@@ -539,4 +556,29 @@ test("dictation is hidden without speech recognition and works by tap, held poin
   await chat.locator(".chat-composer").getByRole("button", { name: "Senden" }).click();
   await expect(chat.getByText("Gern geschehen.")).toBeVisible();
   await p.context().close();
+});
+
+test("answers format tables and offer next steps; uncategorized bookings are categorized with one click", async ({ browser }) => {
+  const phone = await signedInPage(browser, { phone: true });
+  await phone.goto("/");
+  await phone.waitForLoadState("networkidle");
+  await phone.getByRole("button", { name: "Menü" }).click();
+  const chat = await openChat(phone);
+  const next = chat.getByRole("list", { name: "Vorschläge für den nächsten Schritt" });
+  await next.getByRole("button", { name: "Welche Buchungen sind ohne Kategorie?" }).click();
+  await expect(chat.getByRole("row", { name: "Eingänge 15.991,00 €" })).toBeVisible();
+  await expect(chat.getByText("vorschlaege")).toHaveCount(0);
+  await expect(next.getByRole("button", { name: "Was war die größte Ausgabe?" })).toBeVisible();
+  await expectNoHorizontalScroll(phone);
+  await expectNoAxeViolations(phone, "KI-Antwort mit Tabelle und Vorschlägen");
+  if (process.env.E2E_SHOTS) await phone.screenshot({ path: `${process.env.E2E_SHOTS}/chat.png` });
+
+  await next.getByRole("button", { name: /^Diese (Buchung|\d+ Buchungen) kategorisieren$/ }).click();
+  await expect(chat.locator(".chat-next .banner")).toContainText(/Fertig|Abgeschlossen|Erledigt/);
+  await expect(next.getByRole("button", { name: /kategorisieren$/ })).toHaveCount(0);
+
+  await next.getByRole("button", { name: "Was war die größte Ausgabe?" }).click();
+  await expect(chat.getByText("Gern geschehen.")).toBeVisible();
+  await expect(next.getByRole("button")).not.toHaveCount(0);
+  await phone.context().close();
 });

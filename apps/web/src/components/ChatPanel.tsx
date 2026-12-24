@@ -2,9 +2,10 @@ import { getRouteApi, Link, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { type FormEvent, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useFormat, useI18n, useT } from "../i18n/react.tsx";
-import { errorMessage, useAction } from "../lib/action.ts";
+import { errorMessage, type Notice, useAction } from "../lib/action.ts";
 import { chatUsageLine, useAiDetails } from "../lib/ai-details.ts";
 import { type BookingView, filterToSearch, parseTransactionSearch, searchToFilter, type TransactionSearch } from "../lib/booking-filter.ts";
+import { managesHousehold } from "../lib/roles.ts";
 import {
   chatFn,
   deleteAllChatConversationsFn,
@@ -24,9 +25,17 @@ import { DictationControls } from "./Dictation.tsx";
 import { Field } from "./Field.tsx";
 import { Icon } from "./Icon.tsx";
 import { Markdown } from "./Markdown.tsx";
+import { useRecategorizeRun } from "./Recategorize.tsx";
 import { Banner } from "./Status.tsx";
 
-type Message = { role: "user" | "assistant"; content: string; meta?: string; lookups?: Lookup[]; usage?: ChatUsage };
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+  meta?: string;
+  lookups?: Lookup[];
+  usage?: ChatUsage;
+  suggestions?: string[];
+};
 
 /** A saved chat to continue: its id and the messages shown so far. */
 type Opened = { id: number; messages: Message[] };
@@ -140,9 +149,70 @@ function UsageLine({ usage }: { usage: ChatUsage }) {
   return <p className="chat-usage">{line}</p>;
 }
 
+const shownBookings = (message: Message | undefined) => message?.lookups?.findLast((lookup) => lookup.bookings)?.bookings;
+
+const STARTERS = ["ai.chat.next.topExpenses", "ai.chat.next.uncategorized", "ai.chat.next.recurring"] as const;
+
+/**
+ * What to do next, one click each: follow-up questions, and categorizing the uncategorized bookings the newest answer
+ * shows. Only the app offers actions that change something, never the model, whose text may echo bank data.
+ */
+function NextSteps({ messages, answering, onAsk }: { messages: Message[]; answering: boolean; onAsk: (question: string) => void }) {
+  const t = useT();
+  const { user } = appRoute.useRouteContext();
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [handled, setHandled] = useState<Message | null>(null);
+  const { run, busy, running } = useRecategorizeRun(setNotice);
+  const last = messages.at(-1);
+  const answer = last?.role === "assistant" ? last : undefined;
+  const bookings = shownBookings(answer);
+  const count = bookings?.filter.uncategorized && managesHousehold(user) && answer !== handled ? bookings.totals.count : 0;
+  const asked = messages.findLast((m) => m.role === "user")?.content;
+  const questions = answer?.suggestions?.length ? answer.suggestions : STARTERS.map((key) => t(key)).filter((text) => text !== asked);
+
+  async function categorize() {
+    if (!bookings || !answer || busy || running) return;
+    const { filter } = bookings;
+    const ok = await run({ groupId: filter.groupId ?? null, dateFrom: null, dateTo: null, target: "uncategorized", filter });
+    if (ok) setHandled(answer);
+  }
+
+  return (
+    <div className="chat-next">
+      <div role="status">{notice && <Banner tone={notice.tone}>{notice.text}</Banner>}</div>
+      {!answering && (messages.length === 0 || answer) && (
+        <ul aria-label={t("ai.chat.next.label")}>
+          {count > 0 && (
+            <li>
+              <button
+                type="button"
+                className="btn btn-primary"
+                aria-disabled={busy || running}
+                aria-busy={busy || running}
+                onClick={() => void categorize()}
+              >
+                <Icon name="sparkles" size={16} /> {t("ai.chat.next.categorize", { count })}
+              </button>
+            </li>
+          )}
+          {questions.map((question) => (
+            <li key={question}>
+              <button type="button" className="btn" onClick={() => onAsk(question)}>
+                <span>
+                  <MaskedText text={question} />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function ChatMessage({ message, onLeave }: { message: Message; onLeave?: () => void }) {
   const t = useT();
-  const bookings = message.lookups?.findLast((lookup) => lookup.bookings)?.bookings;
+  const bookings = shownBookings(message);
   return (
     <div className={`chat-msg chat-msg-${message.role}`}>
       <span className="chat-msg-meta">{message.role === "user" ? t("ai.chat.you") : (message.meta ?? t("ai.chat.ai"))}</span>
@@ -212,7 +282,14 @@ export function useChatSession(groupId: number | null) {
       setConversationId(result.conversation?.id ?? null);
       setMessages([
         ...history,
-        { role: "assistant", content: result.reply, meta: metaText(result, t), lookups: result.lookups, usage: result.tokens },
+        {
+          role: "assistant",
+          content: result.reply,
+          meta: metaText(result, t),
+          lookups: result.lookups,
+          usage: result.tokens,
+          suggestions: result.suggestions,
+        },
       ]);
       setAnswered(true);
     } catch (e) {
@@ -327,7 +404,7 @@ function ChatConversation({
 
   return (
     <div className="stack chat-body">
-      <div ref={log} className={compact ? "chat-log chat-log-compact" : "chat-log"}>
+      <div ref={log} tabIndex={-1} className={compact ? "chat-log chat-log-compact" : "chat-log"}>
         {messages.length === 0 && <p className="muted">{t("ai.chat.example")}</p>}
         {earlier.map((m, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows; messages have no ids
@@ -339,6 +416,16 @@ function ChatConversation({
         </div>
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
+      <NextSteps
+        key={session.conversationId ?? "new"}
+        messages={messages}
+        answering={busy}
+        onAsk={(question) => {
+          // The clicked button goes away; the log takes the focus, so no phone keyboard opens.
+          log.current?.focus();
+          void session.ask(question, view);
+        }}
+      />
       <form className="chat-form" onSubmit={submit} noValidate>
         <DictationControls
           text={draft}

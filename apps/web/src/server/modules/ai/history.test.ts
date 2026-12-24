@@ -308,6 +308,18 @@ describe("show_bookings", () => {
     }
   });
 
+  it("offers the model's follow-up questions apart from the saved answer", async () => {
+    const text = "Alles **gut**.\n<vorschlaege>\nUnd im Oktober?\nWelche Abos habe ich?\n</vorschlaege>";
+    const calls = mockFetch(() => reply(text));
+    const answer = await chat(db(), member, { question: "Wie läuft es?" });
+    expect(answer).toMatchObject({ reply: "Alles **gut**.", suggestions: ["Und im Oktober?", "Welche Abos habe ich?"] });
+    const opened = await getConversation(db(), member, { id: answer.conversation?.id ?? -1 });
+    expect(opened.messages[1]?.content).toBe("Alles **gut**.");
+    expect(calls[0]?.body.messages[0]?.content).not.toContain("Kategorisieren startet");
+    await chat(db(), admin, { question: "Und bei mir?" });
+    expect(calls[1]?.body.messages[0]?.content).toContain("Kategorisieren startet");
+  });
+
   it("returns the normalized filter with the totals of the bookings page and saves it as the chat's list", async () => {
     const [food] = await db().select().from(categories).where(eq(categories.name, "Lebensmittel"));
     const args = {

@@ -1,49 +1,117 @@
 import { Fragment, type ReactNode } from "react";
-import { parseBlocks, parseInline } from "../lib/markdown.ts";
+import { type MdBlock, type MdInline, parseBlocks, parseInline } from "../lib/markdown.ts";
 import { MaskedText } from "./Bits.tsx";
 
-function Inline({ text }: { text: string }): ReactNode {
-  return parseInline(text).map((part, i) => {
-    const content = <MaskedText text={part.text} />;
-    // biome-ignore lint/suspicious/noArrayIndexKey: parts of one immutable string
-    if (part.type === "strong") return <strong key={i}>{content}</strong>;
-    // biome-ignore lint/suspicious/noArrayIndexKey: parts of one immutable string
-    if (part.type === "em") return <em key={i}>{content}</em>;
-    // biome-ignore lint/suspicious/noArrayIndexKey: parts of one immutable string
-    if (part.type === "code") return <code key={i}>{part.text}</code>;
-    // biome-ignore lint/suspicious/noArrayIndexKey: parts of one immutable string
-    return <Fragment key={i}>{content}</Fragment>;
+function InlineParts({ parts }: { parts: MdInline[] }): ReactNode {
+  return parts.map((part, i) => {
+    const key = `${part.type}-${i}`;
+    if (part.type === "br") return <br key={key} />;
+    if (part.type === "text") return <MaskedText key={key} text={part.text} />;
+    if (part.type === "code")
+      return (
+        <code key={key}>
+          <MaskedText text={part.text} />
+        </code>
+      );
+    const Tag = part.type;
+    return (
+      <Tag key={key}>
+        <InlineParts parts={part.children} />
+      </Tag>
+    );
   });
 }
 
-/** Renders an AI answer's Markdown as plain React elements; headings become bold paragraphs so they stay out of the page outline. */
-export function Markdown({ text }: { text: string }) {
+function Inline({ text }: { text: string }) {
+  return <InlineParts parts={parseInline(text)} />;
+}
+
+function Table({ block }: { block: Extract<MdBlock, { type: "table" }> }) {
+  // A first column without a title names the rows.
+  const rowHeads = !block.head[0];
   return (
-    <div className="md">
-      {parseBlocks(text).map((block, i) => {
-        const key = `${block.type}-${i}`;
-        if (block.type === "h")
-          return (
-            <p key={key} className="md-h">
-              <strong>
-                <Inline text={block.text} />
-              </strong>
-            </p>
-          );
-        if (block.type === "code") return <pre key={key}>{block.text}</pre>;
-        if (block.type !== "p") {
-          const List = block.type;
-          return (
-            <List key={key}>
-              {block.items.map((item, j) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: list items of one immutable answer
-                <li key={j}>
-                  <Inline text={item} />
-                </li>
-              ))}
-            </List>
-          );
-        }
+    <table>
+      <thead>
+        <tr>
+          {block.head.map((cell, i) =>
+            cell ? (
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns of one immutable table
+              <th key={i} scope="col" data-align={block.align[i]}>
+                <Inline text={cell} />
+              </th>
+            ) : (
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns of one immutable table
+              <td key={i} />
+            ),
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {block.rows.map((row, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows of one immutable table
+          <tr key={i}>
+            {row.map((cell, j) => {
+              const Cell = j === 0 && rowHeads && cell ? "th" : "td";
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: columns of one immutable table
+                <Cell key={j} scope={Cell === "th" ? "row" : undefined} data-align={block.align[j]}>
+                  <Inline text={cell} />
+                </Cell>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Blocks({ blocks }: { blocks: MdBlock[] }): ReactNode {
+  return blocks.map((block, i) => {
+    const key = `${block.type}-${i}`;
+    switch (block.type) {
+      case "h":
+        return (
+          <p key={key} className="md-h">
+            <strong>
+              <Inline text={block.text} />
+            </strong>
+          </p>
+        );
+      case "code":
+        return (
+          <pre key={key}>
+            <MaskedText text={block.text} />
+          </pre>
+        );
+      case "table":
+        return <Table key={key} block={block} />;
+      case "hr":
+        return <hr key={key} />;
+      case "quote":
+        return (
+          <blockquote key={key}>
+            <Blocks blocks={block.blocks} />
+          </blockquote>
+        );
+      case "ul":
+      case "ol": {
+        const items = block.items.map((item, j) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: list items of one immutable answer
+          <li key={j}>
+            <Inline text={item.text} />
+            <Blocks blocks={item.blocks} />
+          </li>
+        ));
+        return block.type === "ul" ? (
+          <ul key={key}>{items}</ul>
+        ) : (
+          <ol key={key} start={block.start}>
+            {items}
+          </ol>
+        );
+      }
+      default:
         return (
           <p key={key}>
             {block.lines.map((line, j) => (
@@ -55,7 +123,15 @@ export function Markdown({ text }: { text: string }) {
             ))}
           </p>
         );
-      })}
+    }
+  });
+}
+
+/** Renders an AI answer's Markdown as plain React elements; headings become bold paragraphs so they stay out of the page outline. */
+export function Markdown({ text }: { text: string }) {
+  return (
+    <div className="md">
+      <Blocks blocks={parseBlocks(text)} />
     </div>
   );
 }

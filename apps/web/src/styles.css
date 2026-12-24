@@ -3752,6 +3752,26 @@ fieldset.field > .segmented {
   max-height: 320px;
   overflow-y: auto;
 }
+.chat-log:focus {
+  outline: none;
+}
+.chat-next {
+  display: grid;
+  gap: 8px;
+}
+.chat-next ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-next .btn {
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+}
 .chat-note {
   margin: 0;
 }
@@ -5023,18 +5043,30 @@ dialog.drawer[open]::backdrop {
 .md p,
 .md ul,
 .md ol,
-.md pre {
+.md pre,
+.md blockquote {
   margin: 0;
 }
-.md > :not(:first-child) {
+.md > :not(:first-child),
+.md blockquote > :not(:first-child) {
   margin-top: 8px;
 }
 .md ul,
 .md ol {
   padding-left: 20px;
 }
-.md li + li {
+.md li + li,
+.md li > :is(p, ul, ol, pre, blockquote, table) {
   margin-top: 4px;
+}
+.md blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+}
+.md hr {
+  margin: 12px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 .md code,
 .md pre {
@@ -5052,6 +5084,37 @@ dialog.drawer[open]::backdrop {
   background: var(--line-soft);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* Wraps instead of scrolling, so it needs no focusable scroll region in the narrow chat. */
+.md table {
+  max-width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.md :is(th, td) {
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+.md :is(th, td):last-child {
+  padding-right: 0;
+}
+.md tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.md [scope="row"] {
+  font-weight: inherit;
+}
+.md [data-align="center"] {
+  text-align: center;
+}
+.md [data-align="right"] {
+  text-align: right;
+}
+.md td[data-align="right"] {
+  white-space: nowrap;
 }
 /* The preview wraps instead of scrolling, so it needs no focusable scroll region on a phone. */
 .csv-preview table {

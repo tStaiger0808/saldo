@@ -207,6 +207,12 @@ async function quickCountsFor(db: Db, view: View, filters: Filters): Promise<Qui
   return { all: row?.all ?? 0, unread: row?.unread ?? 0, uncategorized: row?.uncategorized ?? 0, aiSuggested: row?.aiSuggested ?? 0 };
 }
 
+/** The bookings a list with these filters shows the viewer, as a condition for another query. */
+export async function listedBookings(db: Db, viewer: Viewer, input: z.input<typeof filterInput>): Promise<SQL | undefined> {
+  const filters = filterInput.parse(input);
+  return whereFor(await resolveView(db, viewer, filters.groupId), filters);
+}
+
 /** One page of bookings with the totals and quick filter counts of all bookings matching the filters. */
 export async function listTransactions(db: Db, viewer: Viewer, input: z.input<typeof listInput>) {
   const filters = listInput.parse(input);

@@ -1193,6 +1193,13 @@ export const it = {
       send: "Invia",
       dialogTitle: "Chiedi all’IA · {view}",
       showInBookings: "Mostra nei movimenti",
+      next: {
+        label: "Prossimi passi suggeriti",
+        categorize: { one: "Categorizza questo movimento", other: "Categorizza questi {count} movimenti" },
+        topExpenses: "Per cosa ho speso di più questo mese?",
+        uncategorized: "Quali movimenti sono senza categoria?",
+        recurring: "Quali pagamenti ricorrenti ho?",
+      },
       viewingAs:
         "Stai vedendo Saldo come {name}. Nel frattempo la chat è bloccata: non viene chiesto né salvato nulla e le conversazioni salvate restano private.",
     },

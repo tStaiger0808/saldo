@@ -1196,6 +1196,13 @@ export const de = {
       send: "Senden",
       dialogTitle: "KI fragen · {view}",
       showInBookings: "In Buchungen anzeigen",
+      next: {
+        label: "Vorschläge für den nächsten Schritt",
+        categorize: { one: "Diese Buchung kategorisieren", other: "Diese {count} Buchungen kategorisieren" },
+        topExpenses: "Wofür habe ich diesen Monat am meisten ausgegeben?",
+        uncategorized: "Welche Buchungen sind ohne Kategorie?",
+        recurring: "Welche regelmäßigen Zahlungen habe ich?",
+      },
       viewingAs:
         "Du siehst Saldo als {name}. Der Chat ist dabei gesperrt: Es wird nichts gefragt oder gespeichert, und gespeicherte Gespräche bleiben privat.",
     },

@@ -1190,6 +1190,13 @@ export const en = {
       send: "Send",
       dialogTitle: "Ask AI · {view}",
       showInBookings: "Show in bookings",
+      next: {
+        label: "Suggested next steps",
+        categorize: { one: "Categorize this transaction", other: "Categorize these {count} transactions" },
+        topExpenses: "What did I spend the most on this month?",
+        uncategorized: "Which transactions have no category?",
+        recurring: "Which recurring payments do I have?",
+      },
       viewingAs:
         "You are viewing Saldo as {name}. The chat is locked meanwhile: nothing is asked or saved, and saved conversations stay private.",
     },

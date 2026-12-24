@@ -1211,6 +1211,13 @@ export const fr = {
       send: "Envoyer",
       dialogTitle: "Demander à l’IA · {view}",
       showInBookings: "Afficher dans les opérations",
+      next: {
+        label: "Prochaines étapes suggérées",
+        categorize: { one: "Catégoriser cette opération", other: "Catégoriser ces {count} opérations" },
+        topExpenses: "Quelles sont mes plus grosses dépenses ce mois-ci\u202f?",
+        uncategorized: "Quelles opérations n’ont pas de catégorie\u202f?",
+        recurring: "Quels sont mes paiements récurrents\u202f?",
+      },
       viewingAs:
         "Vous consultez Saldo en tant que {name}. Le chat est bloqué pendant ce temps : rien n’est demandé ni enregistré, et les conversations enregistrées restent privées.",
     },
