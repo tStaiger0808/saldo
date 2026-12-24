@@ -1274,6 +1274,7 @@ export const en = {
         "Monthly subscription with open models (e.g. GLM, Kimi, DeepSeek), API key from the OpenCode console. The Chat Completions models can be used.",
       ollama:
         "Local Ollama, no key needed. From the Docker container, host.docker.internal reaches the host machine; otherwise enter the Ollama server’s address.",
+      ollamaCloud: "Ollama’s cloud models, running on Ollama’s servers. Create the API key on ollama.com under Settings → Keys.",
       customLabel: "Custom address",
       custom: "Any OpenAI- or Anthropic-compatible service.",
     },
