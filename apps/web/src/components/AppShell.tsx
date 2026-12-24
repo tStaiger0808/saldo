@@ -8,6 +8,7 @@ import type { Role } from "../lib/labels.ts";
 import { forgetPushSubscription } from "../lib/push.ts";
 import { adjacentTab, type ShortcutId } from "../lib/shortcuts.ts";
 import { deletePushSubscriptionFn, getUnreadNotificationCountFn } from "../server/functions/notifications.ts";
+import { markTourSeenFn } from "../server/functions/session.ts";
 import { AmountsToggle, useAmountsShortcut } from "./AmountsToggle.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { useBankJobs } from "./BankJobs.tsx";
@@ -19,8 +20,18 @@ import { NotificationsDialog } from "./NotificationsDialog.tsx";
 import { Popover } from "./Popover.tsx";
 import { openShortcuts, ShortcutsOverview, useShortcut, useShortcutHint } from "./Shortcuts.tsx";
 import { TasksDialog, useTasks } from "./Tasks.tsx";
+import { Tour } from "./Tour.tsx";
 
-type User = { id: string; username: string; name: string; role: Role; avatar?: string | null; impersonation?: { expiresAt: string } };
+type User = {
+  id: string;
+  username: string;
+  name: string;
+  role: Role;
+  avatar?: string | null;
+  impersonation?: { expiresAt: string };
+  /** The introduction tour starts by itself until the person finished or skipped it once. */
+  tourPending?: boolean;
+};
 
 const PHONE = "(max-width: 719px)";
 
@@ -62,6 +73,7 @@ function NavItem({
     <Link
       to={to}
       className="nav-link"
+      data-tour={shortcut}
       activeOptions={{ exact: to === "/", includeSearch: false }}
       aria-keyshortcuts={hint.aria}
       title={hint.title(label)}
@@ -110,6 +122,7 @@ function NotificationBell({ unread: initial }: { unread: number }) {
       <button
         type="button"
         className="nav-link nav-icon-btn"
+        data-tour="notifications"
         aria-haspopup="dialog"
         aria-keyshortcuts={hint.aria}
         title={hint.title(label)}
@@ -144,6 +157,7 @@ function TasksNav() {
       <button
         type="button"
         className="nav-link nav-icon-btn"
+        data-tour="tasks"
         aria-haspopup="dialog"
         aria-busy={count > 0}
         aria-keyshortcuts={hint.aria}
@@ -184,6 +198,7 @@ function SyncNav() {
     <button
       type="button"
       className="nav-link nav-icon-btn nav-sync"
+      data-tour="sync"
       aria-busy={busy}
       aria-disabled={busy || undefined}
       aria-keyshortcuts={hint.aria}
@@ -263,6 +278,9 @@ export function AppShell({
   const firstPath = useRef(pathname);
   const scrolled = useScrolled();
   const bankJobs = useBankJobs();
+  const [touring, setTouring] = useState(false);
+  const tourPending = useRef(user.tourPending ?? false);
+  const markTourSeen = useServerFn(markTourSeenFn);
   useTipEscape();
   useAmountsShortcut();
   useTabCycle();
@@ -278,6 +296,17 @@ export function AppShell({
     if (main.current?.contains(active)) return;
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
+
+  useEffect(() => {
+    if (tourPending.current) setTouring(true);
+  }, []);
+
+  function endTour() {
+    setTouring(false);
+    if (!tourPending.current) return;
+    tourPending.current = false;
+    markTourSeen().catch(() => undefined);
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -313,6 +342,7 @@ export function AppShell({
             ref={toggle}
             type="button"
             className="nav-toggle"
+            data-tour="menu"
             aria-expanded={menuOpen}
             aria-controls="hauptmenue"
             onClick={() => setMenuOpen((open) => !open)}
@@ -352,10 +382,11 @@ export function AppShell({
             </div>
           </div>
           <AmountsToggle className="nav-link nav-icon-btn nav-amounts" tip={(label) => <NavTip>{label}</NavTip>} />
-          <UserMenu user={user} pathname={pathname} />
+          <UserMenu user={user} pathname={pathname} onTour={() => setTouring(true)} />
         </nav>
       </header>
       <ShortcutsOverview />
+      {touring && <Tour role={user.role} onClose={endTour} />}
       <main className="main" id="inhalt" ref={main} tabIndex={-1}>
         {user.impersonation && (
           <ImpersonationBanner
@@ -372,7 +403,7 @@ export function AppShell({
 }
 
 /** The round avatar at the end of the bar: personal settings, settings, the shortcuts and signing out. */
-function UserMenu({ user, pathname }: { user: User; pathname: string }) {
+function UserMenu({ user, pathname, onTour }: { user: User; pathname: string; onTour: () => void }) {
   const router = useRouter();
   const navigate = useNavigate();
   const t = useT();
@@ -396,7 +427,7 @@ function UserMenu({ user, pathname }: { user: User; pathname: string }) {
   }
 
   return (
-    <div className="nav-user">
+    <div className="nav-user" data-tour="user">
       <Popover
         label={t("shell.userMenu")}
         className="nav-avatar-btn"
@@ -440,6 +471,17 @@ function UserMenu({ user, pathname }: { user: User; pathname: string }) {
               }}
             >
               <Icon name="keyboard" size={18} /> {t("shortcuts.title")}
+            </button>
+            <button
+              type="button"
+              className="user-menu-item"
+              aria-haspopup="dialog"
+              onClick={() => {
+                close();
+                onTour();
+              }}
+            >
+              <Icon name="info" size={18} /> {t("tour.start")}
             </button>
             <button type="button" className="user-menu-item" onClick={signOut}>
               <Icon name="logout" size={18} /> {t("shell.signOut")}
@@ -489,6 +531,7 @@ export function NavAction({
     <button
       type="button"
       className="nav-link"
+      data-tour={shortcut}
       title={hint.title(label)}
       aria-keyshortcuts={hint.aria}
       onClick={onClick}

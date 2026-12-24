@@ -2258,6 +2258,69 @@ export const en = {
     contractUpcomingIn: { one: "{name}: due tomorrow", other: "{name}: due in {count} days" },
     contractUpcomingExpense: "A charge of about {amount} is expected on {date}.",
   },
+  tour: {
+    start: "Show introduction",
+    progress: "{current} of {total}",
+    next: "Next",
+    back: "Back",
+    skip: "Skip",
+    done: "Done",
+    inMenu: "On a phone you find it in the menu.",
+    setupLinks: {
+      banks: "Set up bank access",
+      people: "Add people",
+      backup: "Set up backups",
+    },
+    steps: {
+      welcome: {
+        title: "Welcome to Saldo",
+        text: "A short round through the most important places. Saldo only reads your accounts; it cannot make payments.",
+      },
+      overview: {
+        title: "Overview",
+        text: "Your dashboard: balances, income, spending and what is still due this month. You choose the cards and periods.",
+      },
+      accounts: {
+        title: "Accounts",
+        text: "All accounts with balance and history. “Add account” connects a bank or creates a manual account.",
+      },
+      transactions: {
+        title: "Transactions",
+        text: "Every transaction to search, filter and sort into categories and tags. New transactions are marked.",
+      },
+      analysis: { title: "Analysis", text: "Where the money goes: income and spending by category, month and period." },
+      contracts: {
+        title: "Contracts",
+        text: "Recurring payments such as rent, insurance or subscriptions, with a reminder before they are due.",
+      },
+      search: { title: "Search and jump", text: "Jump to pages, accounts and transactions from anywhere, even without a mouse." },
+      sync: {
+        title: "Sync accounts",
+        text: "Gets new transactions and balances from all connected banks. With automatic syncing set up, this also happens by itself.",
+      },
+      tasks: {
+        title: "Tasks",
+        text: "What is running in the background, such as a bank sync or an import, and whether you need to do something.",
+      },
+      notifications: {
+        title: "Notifications",
+        text: "Notes on bank connections, contracts that are due and more. You choose which ones you get in your personal settings.",
+      },
+      chat: {
+        title: "Ask AI",
+        text: "Ask about your finances in your own words, for example “What did I spend on groceries in October?”",
+      },
+      amounts: { title: "Hide amounts", text: "Hides all amounts with one click, handy when someone is looking over your shoulder." },
+      user: {
+        title: "Your menu",
+        text: "Personal settings, the settings, all keyboard shortcuts and this introduction to watch again.",
+      },
+      setup: {
+        title: "Set up first",
+        text: "As a superuser you decide how Saldo reaches the banks, who takes part and where backups go.",
+      },
+    },
+  },
   accounts: {
     title: "Accounts",
     total: "Total balance",

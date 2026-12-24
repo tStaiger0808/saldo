@@ -2304,6 +2304,69 @@ export const fr = {
     contractUpcomingIn: { one: "{name} : échéance demain", other: "{name} : échéance dans {count} jours" },
     contractUpcomingExpense: "Prélèvement d’environ {amount} prévu le {date}.",
   },
+  tour: {
+    start: "Voir l’introduction",
+    progress: "{current} sur {total}",
+    next: "Suivant",
+    back: "Retour",
+    skip: "Passer",
+    done: "Terminé",
+    inMenu: "Sur un téléphone, vous le trouvez dans le menu.",
+    setupLinks: {
+      banks: "Configurer l’accès bancaire",
+      people: "Ajouter des personnes",
+      backup: "Configurer la sauvegarde",
+    },
+    steps: {
+      welcome: {
+        title: "Bienvenue dans Saldo",
+        text: "Un petit tour des endroits les plus importants. Saldo lit seulement vos comptes, il ne peut pas effectuer de paiements.",
+      },
+      overview: {
+        title: "Vue d’ensemble",
+        text: "Votre tableau de bord : soldes, revenus, dépenses et ce qui reste à payer ce mois-ci. Vous choisissez les cartes et les périodes.",
+      },
+      accounts: {
+        title: "Comptes",
+        text: "Tous les comptes avec solde et historique. « Ajouter un compte » connecte une banque ou crée un compte manuel.",
+      },
+      transactions: {
+        title: "Opérations",
+        text: "Chaque opération à rechercher, filtrer et classer par catégories et tags. Les nouvelles opérations sont signalées.",
+      },
+      analysis: { title: "Analyse", text: "Où va l’argent : revenus et dépenses par catégorie, mois et période." },
+      contracts: {
+        title: "Contrats",
+        text: "Paiements récurrents comme le loyer, les assurances ou les abonnements, avec un rappel avant l’échéance.",
+      },
+      search: { title: "Rechercher et aller à", text: "Aller de partout vers les pages, comptes et opérations, même sans souris." },
+      sync: {
+        title: "Synchroniser les comptes",
+        text: "Récupère les nouvelles opérations et les soldes de toutes les banques connectées. Avec la synchronisation automatique, cela se fait aussi tout seul.",
+      },
+      tasks: {
+        title: "Tâches",
+        text: "Ce qui tourne en arrière-plan, comme une synchronisation bancaire ou un import, et si vous devez intervenir.",
+      },
+      notifications: {
+        title: "Notifications",
+        text: "Avis sur les connexions bancaires, les contrats arrivant à échéance et plus encore. Vous choisissez lesquels recevoir dans vos paramètres personnels.",
+      },
+      chat: {
+        title: "Demander à l’IA",
+        text: "Posez des questions sur vos finances avec vos propres mots, par exemple « Combien ai-je dépensé en courses en octobre ? »",
+      },
+      amounts: { title: "Masquer les montants", text: "Masque tous les montants d’un clic, pratique quand quelqu’un regarde." },
+      user: {
+        title: "Votre menu",
+        text: "Paramètres personnels, paramètres, tous les raccourcis clavier et cette introduction à revoir.",
+      },
+      setup: {
+        title: "À configurer d’abord",
+        text: "En tant que super-utilisateur, vous décidez comment Saldo accède aux banques, qui participe et où vont les sauvegardes.",
+      },
+    },
+  },
   accounts: {
     title: "Comptes",
     total: "Solde total",

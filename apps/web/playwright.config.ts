@@ -36,6 +36,7 @@ export default defineConfig({
       ADMIN_USERNAME: "admin",
       ADMIN_PASSWORD: "e2e-password-123",
       SALDO_SCHEDULER: "off",
+      SALDO_TOUR: "off",
       SIGN_IN_LIMIT: "1000",
       PSU_IP_LOOKUP: "off",
       ENABLE_BANKING_API_URL: FAKE_ENABLE_BANKING,

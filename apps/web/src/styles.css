@@ -6368,6 +6368,92 @@ dialog.drawer[open]::backdrop {
   inline-size: min(220px, 100%);
 }
 
+/* ---- Introduction tour */
+/* The dialog only spans the viewport; the ring's spread shadow dims everything but the control it marks. */
+dialog.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+dialog.tour::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+dialog.tour[data-centered] {
+  background: rgb(10 15 13 / 0.62);
+}
+.tour-ring {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 100vmax rgb(10 15 13 / 0.62);
+  pointer-events: none;
+}
+.tour-ring[hidden] {
+  display: none;
+}
+.tour-card {
+  position: fixed;
+  width: min(360px, calc(100vw - 16px));
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+dialog.tour[data-centered] .tour-card {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-title {
+  margin: 0;
+  font-size: 17px;
+}
+.tour-progress {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tour-links {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tour-actions > .btn-ghost {
+  margin-inline-end: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-ring,
+  .tour-card {
+    transition:
+      top 200ms ease-out,
+      left 200ms ease-out,
+      width 200ms ease-out,
+      height 200ms ease-out;
+  }
+}
+
 /* ---- Folding sections */
 .collapsible[hidden] {
   display: none;

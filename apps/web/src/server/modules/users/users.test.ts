@@ -11,9 +11,11 @@ import {
   deleteUser,
   listPeople,
   listUsers,
+  markTourSeen,
   resetPassword,
   setOwnLocale,
   setOwnName,
+  tourPending,
   updateUser,
 } from "./index.ts";
 
@@ -138,6 +140,26 @@ describe("users", () => {
     expect((await byName("lena"))?.locale).toBeNull();
     // biome-ignore lint/suspicious/noExplicitAny: an invalid value as it could arrive from outside
     await expect(setOwnLocale(db(), admin, "es" as any)).rejects.toThrow();
+  });
+});
+
+describe("introduction tour", () => {
+  beforeEach(resetDb);
+
+  it("is pending for each person until they finish it, and never while a superuser views as them", async () => {
+    const admin = await makeUser("admin", "superuser");
+    const member = await makeUser("mia", "member");
+    expect(await tourPending(db(), admin)).toBe(true);
+    expect(await tourPending(db(), member)).toBe(true);
+    expect(await tourPending(db(), { ...member, impersonation: { actorId: admin.id, actorName: "admin", expiresAt: "" } })).toBe(false);
+
+    await markTourSeen(db(), member);
+    expect(await tourPending(db(), member)).toBe(false);
+    expect(await tourPending(db(), admin)).toBe(true);
+    const [first] = await db().select({ seen: user.tourSeenAt }).from(user).where(eq(user.id, member.id));
+    await markTourSeen(db(), member);
+    const [second] = await db().select({ seen: user.tourSeenAt }).from(user).where(eq(user.id, member.id));
+    expect(second?.seen).toEqual(first?.seen);
   });
 });
 

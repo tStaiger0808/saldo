@@ -176,6 +176,13 @@
       "when": 1795087577395,
       "tag": "0024_backup",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795682953038,
+      "tag": "0025_user_tour",
+      "breakpoints": true
     }
   ]
 }

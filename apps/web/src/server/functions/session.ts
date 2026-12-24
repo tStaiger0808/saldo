@@ -8,7 +8,7 @@ import { browserLocale } from "../locale.ts";
 import { authMiddleware } from "../middleware.ts";
 import { listGroups } from "../modules/accounts/index.ts";
 import { avatarUrlOf } from "../modules/avatars/index.ts";
-import { ownNameInput, setOwnLocale, setOwnName } from "../modules/users/index.ts";
+import { markTourSeen, ownNameInput, setOwnLocale, setOwnName, tourPending } from "../modules/users/index.ts";
 
 /**
  * Loaded by the root route on every navigation: the language to render in, what "automatic" resolves to in this
@@ -19,13 +19,17 @@ export const getSessionState = createServerFn({ method: "GET" }).handler(async (
   const user = await sessionUser(headers);
   const automaticLocale = browserLocale(headers);
   if (!user) return { locale: automaticLocale, automaticLocale, auth: null };
-  const [groups, avatar] = await Promise.all([listGroups(db(), user), avatarUrlOf(db(), user.id)]);
+  const [groups, avatar, tour] = await Promise.all([listGroups(db(), user), avatarUrlOf(db(), user.id), tourPending(db(), user)]);
   return {
     locale: user.locale,
     automaticLocale,
-    auth: { user: { ...user, avatar }, groups: groups.map((g) => ({ id: g.id, name: g.name })) },
+    auth: { user: { ...user, avatar, tourPending: tour }, groups: groups.map((g) => ({ id: g.id, name: g.name })) },
   };
 });
+
+export const markTourSeenFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(({ context }) => markTourSeen(db(), context.user));
 
 export const setOwnLocaleFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])

@@ -2270,6 +2270,69 @@ export const it = {
     contractUpcomingIn: { one: "{name}: in scadenza domani", other: "{name}: in scadenza tra {count} giorni" },
     contractUpcomingExpense: "Addebito previsto di circa {amount} il {date}.",
   },
+  tour: {
+    start: "Mostra introduzione",
+    progress: "{current} di {total}",
+    next: "Avanti",
+    back: "Indietro",
+    skip: "Salta",
+    done: "Fine",
+    inMenu: "Sul telefono lo trovi nel menu.",
+    setupLinks: {
+      banks: "Configura l’accesso bancario",
+      people: "Aggiungi persone",
+      backup: "Configura il backup",
+    },
+    steps: {
+      welcome: {
+        title: "Benvenuto in Saldo",
+        text: "Un breve giro dei punti più importanti. Saldo legge soltanto i tuoi conti, non può eseguire pagamenti.",
+      },
+      overview: {
+        title: "Panoramica",
+        text: "La tua dashboard: saldi, entrate, uscite e cosa è ancora in scadenza questo mese. Schede e periodi li scegli tu.",
+      },
+      accounts: {
+        title: "Conti",
+        text: "Tutti i conti con saldo e andamento. Con «Aggiungi conto» colleghi una banca o crei un conto manuale.",
+      },
+      transactions: {
+        title: "Movimenti",
+        text: "Ogni movimento da cercare, filtrare e assegnare a categorie e tag. I nuovi movimenti sono evidenziati.",
+      },
+      analysis: { title: "Analisi", text: "Dove vanno i soldi: entrate e uscite per categoria, mese e periodo." },
+      contracts: {
+        title: "Contratti",
+        text: "Pagamenti ricorrenti come affitto, assicurazioni o abbonamenti, con un promemoria prima della scadenza.",
+      },
+      search: { title: "Cerca e vai a", text: "Da qualsiasi punto vai a pagine, conti e movimenti, anche senza mouse." },
+      sync: {
+        title: "Sincronizza i conti",
+        text: "Scarica nuovi movimenti e saldi da tutte le banche collegate. Con la sincronizzazione automatica avviene anche da sola.",
+      },
+      tasks: {
+        title: "Attività",
+        text: "Cosa è in corso in background, come una sincronizzazione bancaria o un’importazione, e se devi fare qualcosa.",
+      },
+      notifications: {
+        title: "Notifiche",
+        text: "Avvisi su collegamenti bancari, contratti in scadenza e altro. Quali ricevere lo scegli nelle impostazioni personali.",
+      },
+      chat: {
+        title: "Chiedi all’IA",
+        text: "Fai domande sulle tue finanze con parole tue, ad esempio «Quanto ho speso in spesa alimentare a ottobre?»",
+      },
+      amounts: { title: "Nascondi gli importi", text: "Nasconde tutti gli importi con un clic, utile quando qualcuno guarda." },
+      user: {
+        title: "Il tuo menu",
+        text: "Impostazioni personali, impostazioni, tutte le scorciatoie da tastiera e questa introduzione da rivedere.",
+      },
+      setup: {
+        title: "Da configurare prima",
+        text: "Come super-utente decidi come Saldo accede alle banche, chi partecipa e dove vanno i backup.",
+      },
+    },
+  },
   accounts: {
     title: "Conti",
     total: "Saldo totale",

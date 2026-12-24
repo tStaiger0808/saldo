@@ -19,6 +19,7 @@ export function AmountsToggle({ className, tip }: { className: string; tip?: (la
     <button
       type="button"
       className={`${className} amounts-toggle`}
+      data-tour="amounts"
       aria-pressed={hidden}
       aria-keyshortcuts={hint.aria}
       title={title}

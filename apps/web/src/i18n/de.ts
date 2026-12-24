@@ -2271,6 +2271,69 @@ export const de = {
     contractUpcomingIn: { one: "{name}: morgen fällig", other: "{name}: fällig in {count} Tagen" },
     contractUpcomingExpense: "Abbuchung von voraussichtlich {amount} am {date}.",
   },
+  tour: {
+    start: "Einführung ansehen",
+    progress: "{current} von {total}",
+    next: "Weiter",
+    back: "Zurück",
+    skip: "Überspringen",
+    done: "Fertig",
+    inMenu: "Auf dem Handy findest du das im Menü.",
+    setupLinks: {
+      banks: "Bankzugang einrichten",
+      people: "Personen anlegen",
+      backup: "Sicherung einrichten",
+    },
+    steps: {
+      welcome: {
+        title: "Willkommen bei Saldo",
+        text: "Eine kurze Runde durch die wichtigsten Stellen. Saldo liest deine Konten nur, Zahlungen kann es nicht auslösen.",
+      },
+      overview: {
+        title: "Übersicht",
+        text: "Dein Dashboard: Kontostände, Einnahmen, Ausgaben und was diesen Monat noch ansteht. Karten und Zeiträume passt du selbst an.",
+      },
+      accounts: {
+        title: "Konten",
+        text: "Alle Konten mit Saldo und Verlauf. Über „Konto hinzufügen“ verbindest du eine Bank oder legst ein manuelles Konto an.",
+      },
+      transactions: {
+        title: "Buchungen",
+        text: "Jede Buchung zum Suchen, Filtern und Einordnen in Kategorien und Tags. Neue Buchungen sind markiert.",
+      },
+      analysis: { title: "Analyse", text: "Wohin das Geld fließt: Einnahmen und Ausgaben nach Kategorie, Monat und Zeitraum." },
+      contracts: {
+        title: "Verträge",
+        text: "Wiederkehrende Zahlungen wie Miete, Versicherungen oder Abos, mit Erinnerung vor der Fälligkeit.",
+      },
+      search: { title: "Suchen und springen", text: "Von überall zu Seiten, Konten und Buchungen springen, auch ohne Maus." },
+      sync: {
+        title: "Konten abrufen",
+        text: "Holt neue Buchungen und Salden von allen verbundenen Banken. Ist der automatische Abruf eingerichtet, passiert das auch von selbst.",
+      },
+      tasks: {
+        title: "Aufgaben",
+        text: "Was gerade im Hintergrund läuft, etwa ein Bankabruf oder ein Import, und ob du dabei etwas tun musst.",
+      },
+      notifications: {
+        title: "Benachrichtigungen",
+        text: "Hinweise zu Bankverbindungen, fälligen Verträgen und mehr. Welche du bekommst, stellst du in den persönlichen Einstellungen ein.",
+      },
+      chat: {
+        title: "KI fragen",
+        text: "Frag in eigenen Worten nach deinen Finanzen, etwa „Was habe ich im Oktober für Lebensmittel ausgegeben?“",
+      },
+      amounts: { title: "Beträge ausblenden", text: "Verbirgt alle Beträge mit einem Klick, praktisch, wenn jemand mitschaut." },
+      user: {
+        title: "Dein Menü",
+        text: "Persönliche Einstellungen, die Einstellungen, alle Tastenkürzel und diese Einführung zum erneuten Ansehen.",
+      },
+      setup: {
+        title: "Zuerst einrichten",
+        text: "Als Super-User legst du fest, wie Saldo an die Banken kommt, wer mitmacht und wohin gesichert wird.",
+      },
+    },
+  },
   accounts: {
     title: "Konten",
     total: "Gesamtsaldo",
