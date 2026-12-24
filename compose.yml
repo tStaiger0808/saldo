@@ -18,6 +18,8 @@ services:
       retries: 20
 
   app:
+    # Built by .github/workflows/image.yml from main; SALDO_VERSION=sha-<commit> in .env pins or rolls back a version.
+    image: ghcr.io/tstaiger0808/saldo:${SALDO_VERSION:-latest}
     build:
       context: .
       dockerfile: Containerfile

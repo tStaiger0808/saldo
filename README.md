@@ -71,7 +71,7 @@ git clone <repo> saldo && cd saldo
 ```
 
 `install.sh` erzeugt `.env` (Modus 600) mit zufälligen Geheimnissen (`AUTH_SECRET`, `ENCRYPTION_KEY`, Datenbank- und
-Super-User-Passwort), baut die Container und startet sie. Das erste Passwort steht einmalig in der Ausgabe und in `.env`.
+Super-User-Passwort), lädt die Container und startet sie. Das erste Passwort steht einmalig in der Ausgabe und in `.env`.
 
 Ohne `--bind` lauscht Saldo nur auf `127.0.0.1` – gedacht für einen Reverse Proxy mit HTTPS auf demselben Rechner (siehe
 unten). Mit `--bind <IP>` antwortet Saldo direkt im Netz über unverschlüsseltes HTTP; das Skript warnt dann und nimmt nur
@@ -80,6 +80,19 @@ private Adressen (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/1
 
 `APP_URL` ist die Adresse, unter der du Saldo im Browser öffnest. Davon abgeleitet ist die feste
 **Rückleitungsadresse für Enable Banking**: `APP_URL/bank/callback`.
+
+### Aktualisieren
+
+GitHub baut bei jeder Änderung an `main` ein Image, startet es zur Probe mit einer leeren Datenbank und veröffentlicht es dann
+als `ghcr.io/tstaiger0808/saldo:latest` (x86-64; auf anderen Rechnern baut Compose es selbst). Auf dem Server genügt:
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+Datenbank, `.env` und `backups/` bleiben, Migrationen laufen beim Start. Eine bestimmte Version legt `SALDO_VERSION=sha-<Commit>`
+in `.env` fest. Zurück auf eine ältere Version geht es so nur, wenn seither keine Migration dazukam; sonst vorher die Sicherung
+einspielen. Änderungen an `compose.yml` selbst kommen mit `git pull`. Aus dem eigenen Quelltext: `docker compose up -d --build`.
 
 ### HTTPS davor (empfohlen)
 
