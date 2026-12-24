@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { listFilters } from "../../../lib/booking-filter.ts";
 import { decrypt } from "../../crypto.ts";
 import { db } from "../../db/index.ts";
 import {
@@ -25,7 +26,7 @@ import { reclassifyAll } from "../classification/index.ts";
 import { listNotifications, savePreferences } from "../notifications/index.ts";
 import { createDemoData } from "../seed/demo.ts";
 import { cancelTask, listTasks, resetTasksForTests, type TaskView } from "../tasks/index.ts";
-import { importBookings, patchTransaction } from "../transactions/index.ts";
+import { importBookings, listTransactions, patchTransaction } from "../transactions/index.ts";
 import { updateUser } from "../users/index.ts";
 import { MAX_TOOL_ROUNDS, RESULT_LIMIT, RESULTS_BUDGET } from "./chat.ts";
 import {
@@ -889,6 +890,22 @@ describe("AI re-categorization", () => {
     expect(sent.some((name) => /Gasthof Hirsch|Cafe Kult/.test(name))).toBe(false);
     const open = await db().select().from(transactions).where(isNull(transactions.categoryId));
     expect(sent.every((name) => open.some((t) => t.counterparty === name || t.purpose.includes(name)))).toBe(true);
+  });
+
+  it("with a filter sends only the bookings that list shows", async () => {
+    await arrange();
+    const scope = { groupId: mine, target: "uncategorized" as const };
+    const all = await recategorizePreview(db(), admin, scope);
+    const filter = { groupId: mine, uncategorized: true, q: "Bergsport" };
+    const listed = await listTransactions(db(), admin, listFilters(filter));
+    const preview = await recategorizePreview(db(), admin, { ...scope, filter });
+    expect(preview.bookings).toBe(listed.total);
+    expect(preview.bookings).toBeGreaterThan(0);
+    expect(preview.bookings).toBeLessThan(all.bookings);
+    const calls = mockFetch(answerWith({}));
+    await recategorize(db(), admin, { ...scope, filter });
+    expect(sentNames(calls)).toEqual(["Bergsport Oberstdorf"]);
+    await expect(recategorizePreview(db(), admin, { ...scope, filter: { accountId: 99_999 } })).rejects.toMatchObject({ status: 404 });
   });
 
   it("keeps the old AI rules when the model gives no usable answer, limits the period and is admin only", async () => {

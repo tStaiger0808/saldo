@@ -136,14 +136,32 @@ async function openAddDialog() {
   return dialog;
 }
 
+/** A row of the "Zugänge" card on the bank settings page; its button opens the setup in a dialog. */
+function accessRow(name: string) {
+  return page.getByRole("region", { name: "Zugänge" }).getByRole("listitem").filter({ hasText: name });
+}
+
 // The bank list comes from the stand-in Enable Banking API started by e2e/server.ts.
 test("Enable Banking is set up against the stand-in API", async () => {
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
   await page.goto("/einstellungen/bankverbindungen");
-  await page.getByLabel("App-ID").fill(APP_ID);
-  await page.getByLabel("Schlüssel als Text").fill(privateKey);
-  await page.getByRole("button", { name: "Speichern und prüfen" }).click();
+  await expect(accessRow("Enable Banking").getByText("Nicht eingerichtet")).toBeVisible();
+  await accessRow("Enable Banking")
+    .getByRole("button", { name: /Einrichten/ })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Enable Banking einrichten" });
+  const guide = dialog.locator(".provider-setup");
+  await expect(guide.getByText("So richtest du Enable Banking ein")).toBeVisible();
+  await expect(guide.getByRole("link", { name: /Control Panel von Enable Banking/ })).toHaveAttribute(
+    "href",
+    "https://enablebanking.com/cp/",
+  );
+  await dialog.getByLabel("App-ID").fill(APP_ID);
+  await dialog.getByLabel("Schlüssel als Text").fill(privateKey);
+  await dialog.getByRole("button", { name: "Speichern und prüfen" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Zugangsdaten geprüft" })).toBeVisible();
+  await expect(accessRow("Enable Banking").getByText("Eingerichtet", { exact: true })).toBeVisible();
 });
 
 test("the bank list grows back to full height after a search without matches", async () => {
@@ -274,37 +292,64 @@ test("the bank picker passes axe with the list open in light and dark mode", asy
 test("FinTS is set up next to Enable Banking", async () => {
   await seedDepot();
   await page.goto("/einstellungen/bankverbindungen");
-  const fints = page.getByRole("region", { name: "FinTS" });
+  const fints = accessRow("FinTS");
   await expect(fints.getByText("Nicht eingerichtet")).toBeVisible();
-  await fints.getByLabel("FinTS-Produktregistrierungsnummer").fill("E2EPRODUCT1");
-  await fints.getByLabel("Produktversion").fill("1.0");
-  await fints.getByRole("button", { name: "Speichern" }).click();
+  await fints.getByRole("button", { name: /Einrichten/ }).click();
+  const dialog = page.getByRole("dialog", { name: "FinTS einrichten" });
+  await expect(dialog.getByRole("link", { name: /Produktregistrierung auf fints.org/ })).toBeVisible();
+  await dialog.getByLabel("FinTS-Produktregistrierungsnummer").fill("E2EPRODUCT1");
+  await dialog.getByLabel("Produktversion").fill("1.0");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Produktregistrierungsnummer gespeichert." })).toBeVisible();
   await expect(fints.getByText("Eingerichtet", { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Enable Banking" }).getByText("Eingerichtet", { exact: true })).toBeVisible();
+  await expect(accessRow("Enable Banking").getByText("Eingerichtet", { exact: true })).toBeVisible();
+  await fints.getByRole("button", { name: /Bearbeiten/ }).click();
+  await expect(dialog.getByText("So richtest du FinTS ein")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Produktregistrierung auf fints.org/ })).toBeHidden();
+  await expect(dialog.getByLabel("FinTS-Produktregistrierungsnummer")).toHaveValue("E2EPRODUCT1");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
 });
 
 test("Trade Republic needs the confirmed warning before it is offered", async () => {
   await page.goto("/einstellungen/bankverbindungen");
-  const section = page.getByRole("region", { name: "Trade Republic (inoffiziell)" });
-  await expect(section.getByRole("note")).toContainText("Nutzungsbedingungen von Trade Republic");
-  await expect(section.getByRole("note")).toContainText("verschlüsselt gespeichert");
-  const enable = section.getByRole("button", { name: "Trade Republic (inoffiziell) einschalten" });
-  await enable.click();
-  const accept = section.getByRole("checkbox", { name: /Ich habe die Hinweise gelesen/ });
+  const row = accessRow("Trade Republic (inoffiziell)");
+  await expect(row.getByText("Ausgeschaltet", { exact: true })).toBeVisible();
+  await row.getByRole("button", { name: /Einschalten/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Trade Republic (inoffiziell) einschalten" });
+  await expect(dialog.getByRole("note")).toContainText("Nutzungsbedingungen von Trade Republic");
+  await expect(dialog.getByRole("note")).toContainText("verschlüsselt gespeichert");
+  await dialog.getByRole("button", { name: "Trade Republic (inoffiziell) einschalten" }).click();
+  const accept = dialog.getByRole("checkbox", { name: /Ich habe die Hinweise gelesen/ });
   await expect(accept).toHaveAttribute("aria-invalid", "true");
   await expect(accept).toHaveAccessibleDescription("Bitte bestätigen, dass du die Hinweise gelesen hast.");
   for (const mode of ["hell", "dunkel"] as const) {
     await setMode(page, mode);
     await page.goto("/einstellungen/bankverbindungen");
     await expectNoAxeViolations(page, `Bankverbindungen (${mode})`);
+    for (const name of ["Enable Banking", "FinTS"]) {
+      await accessRow(name)
+        .getByRole("button", { name: /Bearbeiten/ })
+        .click();
+      await expect(page.getByRole("dialog", { name: `${name} einrichten` })).toBeVisible();
+      await expectNoAxeViolations(page, `${name} einrichten (${mode})`);
+      await page.keyboard.press("Escape");
+    }
+    await row.getByRole("button", { name: /Einschalten/ }).click();
+    await expect(dialog).toBeVisible();
+    await expectNoAxeViolations(page, `Trade Republic einschalten (${mode})`);
+    await page.keyboard.press("Escape");
   }
   await setMode(page, "hell");
   await page.goto("/einstellungen/bankverbindungen");
-  await section.getByRole("checkbox", { name: /Ich habe die Hinweise gelesen/ }).check();
-  await section.getByRole("button", { name: "Trade Republic (inoffiziell) einschalten" }).click();
+  await row.getByRole("button", { name: /Einschalten/ }).click();
+  await dialog.getByRole("checkbox", { name: /Ich habe die Hinweise gelesen/ }).check();
+  await dialog.getByRole("button", { name: "Trade Republic (inoffiziell) einschalten" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Trade Republic (inoffiziell) ist eingeschaltet." })).toBeVisible();
-  await expect(section.getByRole("button", { name: "Trade Republic (inoffiziell) ausschalten" })).toBeVisible();
+  await expect(row.getByText("Eingeschaltet", { exact: true })).toBeVisible();
+  await expect(row.getByRole("button", { name: /Ausschalten.*Trade Republic/ })).toBeVisible();
 });
 
 async function openProviderChoice() {
@@ -433,14 +478,18 @@ test("the account and connection menus offer neither a schedule nor a manual acc
 
 test("one automatic sync is set for all connections, leaving out the manual-only ones", async () => {
   await page.goto("/einstellungen/bankverbindungen");
-  const section = page.getByRole("region", { name: "Automatischer Abruf" });
-  await expect(section.getByText("Aus", { exact: true })).toBeVisible();
+  const row = accessRow("Automatischer Abruf");
+  await expect(row.getByText("Aus", { exact: true })).toBeVisible();
+  await row.getByRole("button", { name: /Ändern/ }).click();
+  const section = page.getByRole("dialog", { name: "Automatischer Abruf" });
   await section.getByRole("checkbox", { name: "Täglich automatisch abrufen" }).check();
   await section.getByLabel("Uhrzeit 1").fill("07:30");
   await section.getByRole("button", { name: "Uhrzeit hinzufügen" }).click();
   await section.getByLabel("Uhrzeit 2").fill("18:00");
   await section.getByRole("button", { name: "Speichern" }).click();
+  await expect(section).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Automatischer Abruf täglich um 07:30, 18:00 Uhr." })).toBeVisible();
+  await expect(row).toContainText("Täglich um 07:30, 18:00 Uhr");
   const overview = page.getByRole("region", { name: "Alle Bankverbindungen" });
   const ing = overview.getByRole("listitem").filter({ hasText: "ING Direkt" });
   await expect(ing).toContainText("automatisch um 07:30, 18:00 Uhr");
@@ -453,8 +502,10 @@ test("one automatic sync is set for all connections, leaving out the manual-only
   for (const mode of ["hell", "dunkel"] as const) {
     await setMode(page, mode);
     await page.goto("/einstellungen/bankverbindungen");
-    await expect(page.getByRole("region", { name: "Automatischer Abruf" })).toBeVisible();
+    await row.getByRole("button", { name: /Ändern/ }).click();
+    await expect(section).toBeVisible();
     await expectNoAxeViolations(page, `Automatischer Abruf (${mode})`);
+    await page.keyboard.press("Escape");
   }
   await setMode(page, "hell");
   await page.goto("/einstellungen/bankverbindungen");
@@ -474,6 +525,39 @@ test("a consent without accounts explains the control panel step and offers rene
   await row.getByRole("button", { name: "Aktionen für Bank Norwegian" }).click();
   await expect(page.getByRole("menuitem", { name: "Löschen" })).toBeVisible();
   await page.keyboard.press("Escape");
+
+  const fold = pending.getByRole("button", { name: "Angefangene Bankverbindungen einklappen" });
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+  await fold.click();
+  const unfold = pending.getByRole("button", { name: "Angefangene Bankverbindungen ausklappen" });
+  await expect(unfold).toHaveAttribute("aria-expanded", "false");
+  await expect(row).toBeHidden();
+  await pending.getByRole("heading", { name: "Angefangene Bankverbindungen" }).click({ force: true, delay: 200 });
+  await expect(row).toBeVisible();
+  await pending.getByRole("heading", { name: "Angefangene Bankverbindungen" }).click({ force: true, delay: 200 });
+  await expect(unfold).toHaveAttribute("aria-expanded", "false");
+  await expect(row).toBeHidden();
+  await page.reload();
+  await expect(unfold).toHaveAttribute("aria-expanded", "false");
+  await expect(row).toBeHidden();
+  const preview = await page.context().newPage();
+  await preview.route(/\.m?js(\?.*)?$/, (route) => route.abort());
+  await preview.goto("/konten");
+  await expect(preview.getByRole("heading", { name: "Angefangene Bankverbindungen" })).toBeVisible();
+  await expect(preview.locator('[data-fold="konten-angefangen"]')).toBeHidden();
+  await preview.close();
+  for (const mode of ["hell", "dunkel"] as const) {
+    await setMode(page, mode);
+    await page.goto("/konten");
+    await expect(unfold).toBeVisible();
+    await expectNoAxeViolations(page, `Angefangene Verbindungen eingeklappt (${mode})`);
+  }
+  await setMode(page, "hell");
+  await page.goto("/konten");
+  await unfold.click();
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+  await expect(row).toBeVisible();
+
   for (const mode of ["hell", "dunkel"] as const) {
     await setMode(page, mode);
     await page.goto("/konten?abruf=hinweis&meldung=Die%20Bank%20hat%20keine%20Konten%20freigegeben.");

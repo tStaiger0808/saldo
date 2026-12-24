@@ -1,4 +1,4 @@
-import { AccountType } from "lib-fints";
+import { AccountType, type BankAnswer } from "lib-fints";
 import { describe, expect, it } from "vitest";
 import { bankFailure, type FinTSClientLike, FinTSSession, fintsDay, mapPortfolio, mapStatements, type TanMethod } from "./fints.ts";
 import type { TanChallenge } from "./types.ts";
@@ -35,7 +35,7 @@ function base() {
   return { dialogId: "1", bankingInformationUpdated: false, bankAnswers: [] };
 }
 
-function fakeClient(options: { pinWrong?: boolean } = {}) {
+function fakeClient(options: { syncRejected?: BankAnswer[] } = {}) {
   const methods = [method(999, "Einschritt"), method(900, "iTAN"), method(902, "Banking App", true)];
   const bankingInformation = { systemId: "0", bankMessages: [] } as BankingInformation;
   const log: string[] = [];
@@ -57,7 +57,7 @@ function fakeClient(options: { pinWrong?: boolean } = {}) {
     selectTanMedia() {},
     async synchronize() {
       log.push("sync");
-      if (options.pinWrong) return { ...base(), success: false, requiresTan: false, bankAnswers: [{ code: 9942, text: "PIN falsch" }] };
+      if (options.syncRejected) return { ...base(), success: false, requiresTan: false, bankAnswers: options.syncRejected };
       bankingInformation.bpd = {} as NonNullable<BankingInformation["bpd"]>;
       if (selected) bankingInformation.upd = { version: 1, usage: 0, bankAccounts: [account, depot, card] } as BankingInformation["upd"];
       return { ...base(), success: true, requiresTan: false };
@@ -203,9 +203,33 @@ describe("FinTS session", () => {
   });
 
   it("reports a rejected PIN in German", async () => {
-    const { client } = fakeClient({ pinWrong: true });
+    const { client } = fakeClient({ syncRejected: [{ code: 9942, text: "PIN falsch" }] });
     await expect(new FinTSSession(client, async () => "").synchronize()).rejects.toMatchObject({
       message: "Die Bank hat Login oder PIN abgelehnt: PIN falsch (9942). Bitte Zugangsdaten prüfen.",
+    });
+  });
+
+  it("points at the product registration when the bank rejects the software", async () => {
+    const hint =
+      "Bitte die FinTS-Produktregistrierungsnummer unter Einstellungen → Bankverbindungen prüfen; neu registrierte Nummern schalten die Banken erst nach einiger Zeit frei.";
+    expect(
+      bankFailure([
+        { code: 9800, text: "Dialog abgebrochen." },
+        { code: 9078, text: "Dialog abgebrochen  FinTS-Produkt ist nicht registriert." },
+      ]).message,
+    ).toBe(`Die Bank lehnt die Software ab: Dialog abgebrochen  FinTS-Produkt ist nicht registriert. (9078). ${hint}`);
+    expect(bankFailure([{ code: 9952, text: "Das Kundenprodukt wird nicht unterstützt." }]).message).toBe(
+      `Die Bank lehnt die Software ab: Das Kundenprodukt wird nicht unterstützt. (9952). ${hint}`,
+    );
+    const { client } = fakeClient({
+      syncRejected: [
+        { code: 9800, text: "Der Dialog wurde abgebrochen. Bitte melden Sie sich erneut an." },
+        { code: 20, text: "Angemeldet." },
+        { code: 9010, text: "Verarbeitung nicht möglich." },
+      ],
+    });
+    await expect(new FinTSSession(client, async () => "").synchronize()).rejects.toMatchObject({
+      message: `Die Bank meldet bei der Anmeldung: Verarbeitung nicht möglich. (9010). Meist kennt sie dann die Software nicht. ${hint}`,
     });
   });
 
@@ -213,9 +237,9 @@ describe("FinTS session", () => {
     expect(
       bankFailure([
         { code: 9800, text: "Der Dialog wurde abgebrochen." },
-        { code: 9078, text: "Produkt nicht zugelassen" },
+        { code: 9010, text: "Verarbeitung nicht möglich." },
       ]).message,
-    ).toBe("Die Bank meldet: Produkt nicht zugelassen (9078)");
+    ).toBe("Die Bank meldet: Verarbeitung nicht möglich. (9010)");
     expect(bankFailure([{ code: 9800, text: "Der Dialog wurde abgebrochen." }]).message).toBe(
       "Die Bank meldet: Der Dialog wurde abgebrochen. (9800)",
     );

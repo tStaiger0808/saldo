@@ -14,6 +14,8 @@ const schema = z.object({
   GIVVE_API_URL: z.url().default("https://www.givve.com/api"),
   // "off" stops scheduled syncs, summaries and reminders (tests, development).
   SALDO_SCHEDULER: z.enum(["on", "off"]).default("on"),
+  // "off" keeps the introduction tour from starting by itself (end-to-end tests); it can still be started from the user menu.
+  SALDO_TOUR: z.enum(["on", "off"]).default("on"),
   // Whom X-Forwarded-For is believed from (server/client-ip.ts): "off" (default, the socket address counts), "on" or a
   // hop count for proxies in front of Saldo, or the proxies' addresses and CIDR ranges, comma-separated.
   TRUSTED_PROXY: z

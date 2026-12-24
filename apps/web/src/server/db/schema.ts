@@ -65,6 +65,8 @@ export const user = pgTable("user", {
   locale: text("locale", { enum: LOCALES }),
   // Saved AI chats older than this are deleted; null keeps them.
   chatRetentionDays: integer("chat_retention_days").default(90),
+  // Null until the person finished or skipped the introduction tour; it then starts no more by itself.
+  tourSeenAt: timestamp("tour_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -356,6 +358,8 @@ export const transactions = pgTable(
     externalId: text("external_id").notNull(),
     source: text("source").notNull(),
     bookingDate: date("booking_date", { mode: "string" }).notNull(),
+    // Local `HH:MM`; null where the bank only delivers the day.
+    bookingTime: text("booking_time"),
     valueDate: date("value_date", { mode: "string" }),
     amountCents: cents("amount_cents").notNull(),
     currency: text("currency").notNull().default("EUR"),

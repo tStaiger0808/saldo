@@ -20,6 +20,7 @@ import {
 import { and, desc, eq, gte, inArray, isNull, lte, not, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { DEFAULT_LOCALE, type Locale, msg, type Translatable } from "../../../i18n/index.ts";
+import { bookingFilterSchema, listFilters } from "../../../lib/booking-filter.ts";
 import { boundedDate, rangeWithinSpan } from "../../dates.ts";
 import type { Db } from "../../db/index.ts";
 import { accounts, aiAnalyses, categories, rules, ruleTags, transactions } from "../../db/schema.ts";
@@ -41,6 +42,7 @@ import { localDay, notifyBankProblem } from "../notifications/index.ts";
 import { loadStatTxns, statLabels } from "../stats/index.ts";
 import { runningTask, startTask, type TaskControl, type TaskKind } from "../tasks/index.ts";
 import { withoutIban } from "../tools/index.ts";
+import { listedBookings } from "../transactions/index.ts";
 import { parseJsonObject } from "./client.ts";
 import { type ActiveProvider, type AiAction, activeProvider, aiTagging, autoCategorizeEnabled, meteredCompletion } from "./providers.ts";
 
@@ -561,6 +563,8 @@ export const recategorizeInput = z
     dateFrom: boundedDate.nullish(),
     dateTo: boundedDate.nullish(),
     target: z.enum(RECATEGORIZE_TARGETS).default("includeAi"),
+    /** Only the bookings a list with this filter shows. */
+    filter: bookingFilterSchema.nullish(),
   })
   .refine((r) => !r.dateFrom || !r.dateTo || r.dateFrom <= r.dateTo, "ai.errors.startAfterEnd");
 
@@ -580,7 +584,7 @@ export type RecategorizeResult = {
  * category rule categorizes stay out, so the model never overrides a person's decision.
  */
 async function recategorizeScope(db: Db, viewer: Viewer, input: z.input<typeof recategorizeInput>) {
-  const { groupId, dateFrom, dateTo, target } = recategorizeInput.parse(input);
+  const { groupId, dateFrom, dateTo, target, filter } = recategorizeInput.parse(input);
   const view = await resolveView(db, viewer, groupId);
   if (view.accountIds.length === 0) return { view, groups: [] as CounterpartyGroup[], candidates: [] };
   const allRules = await loadClassifyRules(db);
@@ -596,6 +600,7 @@ async function recategorizeScope(db: Db, viewer: Viewer, input: z.input<typeof r
         or(isNull(transactions.categorySource), not(eq(transactions.categorySource, "manual"))),
         dateFrom ? gte(transactions.bookingDate, dateFrom) : undefined,
         dateTo ? lte(transactions.bookingDate, dateTo) : undefined,
+        filter ? await listedBookings(db, viewer, listFilters(filter)) : undefined,
       ),
     );
   const byAiRule = (t: (typeof rows)[number]) => aiRules.some((r) => ruleCategory(r, t) !== null);

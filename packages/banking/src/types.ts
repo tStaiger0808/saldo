@@ -20,6 +20,8 @@ export class ReauthRequired extends BankError {
 /** One booking as every provider delivers it; amounts are signed cents (debits negative). */
 export type RawBooking = {
   bookingDate: string;
+  /** Local time of `bookingDate` (`HH:MM`); most banks only deliver days. */
+  bookingTime?: string | null;
   valueDate: string | null;
   amountCents: number;
   currency: string;
@@ -33,7 +35,9 @@ export type RawBooking = {
  * A booking the bank has announced but not booked yet. It has no stable id: each sync delivers the full current set,
  * which replaces the stored one.
  */
-export type RawPendingBooking = Omit<RawBooking, "bookingDate" | "providerId" | "counterpartyIban"> & { bookingDate: string | null };
+export type RawPendingBooking = Omit<RawBooking, "bookingDate" | "bookingTime" | "providerId" | "counterpartyIban"> & {
+  bookingDate: string | null;
+};
 
 /** `product` and `type` (ISO 20022 cash account type such as CACC, SVGS, CARD) help to guess the kind of account. */
 export type RemoteAccount = {
@@ -93,6 +97,11 @@ export function cookieHeader(jar: Record<string, string>): string {
   return Object.entries(jar)
     .map(([name, value]) => `${name}=${value}`)
     .join("; ");
+}
+
+/** The time in an ISO timestamp as written (`HH:MM`); null for plain days and for UTC, which is not the local time. */
+export function isoTime(value: string | null | undefined): string | null {
+  return /^\d{4}-\d{2}-\d{2}T((?:[01]\d|2[0-3]):[0-5]\d)(?!.*Z$)/.exec(value ?? "")?.[1] ?? null;
 }
 
 export function isoDay(value: string | null | undefined): string | null {

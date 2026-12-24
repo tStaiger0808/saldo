@@ -89,6 +89,7 @@ test("row actions open as a keyboard menu, return focus and pass axe in light an
   await admin.waitForLoadState("networkidle");
   const trigger = admin.getByRole("button", { name: `Aktionen für ${MEMBER.username}` });
   const menu = admin.getByRole("menu", { name: `Aktionen für ${MEMBER.username}` });
+  const edit = menu.getByRole("menuitem", { name: "Bearbeiten" });
   const reset = menu.getByRole("menuitem", { name: "Passwort zurücksetzen" });
   const viewAs = menu.getByRole("menuitem", { name: `Als ${MEMBER.username} ansehen` });
   const remove = menu.getByRole("menuitem", { name: "Löschen" });
@@ -98,17 +99,19 @@ test("row actions open as a keyboard menu, return focus and pass axe in light an
   await trigger.focus();
   await admin.keyboard.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(edit).toBeFocused();
+  await admin.keyboard.press("ArrowDown");
   await expect(reset).toBeFocused();
   await admin.keyboard.press("ArrowDown");
   await expect(viewAs).toBeFocused();
   await admin.keyboard.press("ArrowDown");
   await expect(remove).toBeFocused();
   await admin.keyboard.press("ArrowDown");
-  await expect(reset).toBeFocused();
+  await expect(edit).toBeFocused();
   await admin.keyboard.press("End");
   await expect(remove).toBeFocused();
   await admin.keyboard.press("Home");
-  await expect(reset).toBeFocused();
+  await expect(edit).toBeFocused();
   await expectNoAxeViolations(admin, "Aktionsmenü (hell)");
   await admin.keyboard.press("Escape");
   await expect(menu).toBeHidden();
@@ -125,7 +128,7 @@ test("row actions open as a keyboard menu, return focus and pass axe in light an
   await expect(trigger).toBeFocused();
 
   await admin.keyboard.press("ArrowDown");
-  await expect(reset).toBeFocused();
+  await expect(edit).toBeFocused();
   await admin.keyboard.press("Tab");
   await expect(menu).toBeHidden();
 
@@ -155,7 +158,7 @@ test("admin edits a booking in the drawer", async () => {
   await expect(admin.getByRole("status").filter({ hasText: "Buchung gespeichert." })).toBeVisible();
   const updated = admin.getByRole("row").filter({ hasText: "Rundfunk ARD ZDF" }).first();
   await expect(updated).toContainText("Abos & Medien");
-  await expect(updated).toContainText("Kategorie gesetzt: von dir");
+  await expect(updated).not.toContainText("Kategorie gesetzt");
   await expect(updated).toContainText("Notiz: Beitrag laut Bescheid");
 });
 
@@ -192,6 +195,32 @@ test("rules take a direction in the rule form, the list and the booking drawer, 
   await expectNoAxeViolations(admin, "Buchung mit Erweitert");
   await drawer.getByRole("button", { name: "Abbrechen" }).click();
   await expect(drawer).toBeHidden();
+});
+
+test("the rules table sorts by each column, turns around on a second click and keeps the order", async () => {
+  await admin.goto("/einstellungen/regeln");
+  await admin.waitForLoadState("networkidle");
+  const table = admin.locator("main table");
+  const patterns = async () =>
+    (await table.locator("tbody tr .cell-title").allTextContents()).map((text) => text.replace(/^.*„|“.*$/g, ""));
+  const byText = (values: string[]) => [...values].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+  const contains = table.getByRole("columnheader", { name: /Enthält/ });
+  await contains.getByRole("button").click();
+  await expect(contains).toHaveAttribute("aria-sort", "ascending");
+  const ascending = await patterns();
+  expect(ascending).toEqual(byText(ascending));
+  await contains.getByRole("button").click();
+  await expect(contains).toHaveAttribute("aria-sort", "descending");
+  expect(await patterns()).toEqual(byText(ascending).reverse());
+
+  await admin.reload();
+  await expect(table.getByRole("columnheader", { name: /Enthält/ })).toHaveAttribute("aria-sort", "descending");
+  await expectNoAxeViolations(admin, "Regeln sortiert");
+
+  const priority = table.getByRole("columnheader", { name: /Priorität/ });
+  await priority.getByRole("button").click();
+  await expect(priority).toHaveAttribute("aria-sort", "descending");
 });
 
 test("a click beside the booking drawer closes it, a click inside does not", async () => {

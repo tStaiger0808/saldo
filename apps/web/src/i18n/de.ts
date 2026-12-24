@@ -6,6 +6,9 @@ export const de = {
     cancel: "Abbrechen",
     delete: "Löschen",
     edit: "Bearbeiten",
+    collapse: "{name} einklappen",
+    expand: "{name} ausklappen",
+    opensInNewTab: "(öffnet in neuem Tab)",
     close: "Schließen",
     add: "Hinzufügen",
     create: "Anlegen",
@@ -21,6 +24,7 @@ export const de = {
     optional: "optional",
     actions: "Aktionen",
     actionsFor: "Aktionen für {name}",
+    moreActions: "Weitere Aktionen",
     search: "Suchen",
     copy: "Kopieren",
     copied: "Kopiert",
@@ -676,9 +680,8 @@ export const de = {
       bufferHint: "Einnahmen minus Ausgaben und Gespartes",
     },
     charts: {
-      viewLabel: "Darstellung: {title}",
-      chart: "Diagramm",
-      table: "Tabelle",
+      showTable: "Als Tabelle zeigen: {title}",
+      showChart: "Als Diagramm zeigen: {title}",
       noTransactions: "Keine Buchungen in diesem Zeitraum.",
       svgTitle: "{title}: Diagramm, Werte je Monat per Tab-Taste oder in der Tabellenansicht",
       slotLabel: "{month}: {values}",
@@ -874,7 +877,6 @@ export const de = {
       hint: "Erkannt aus den letzten 12 Monaten",
     },
     ai: {
-      recategorize: "Neu kategorisieren",
       recategorizeTitle: "Neu kategorisieren",
       recategorizeIntro: "Buchungen dieser Ansicht gehen an die KI. Manuelle Kategorien und eigene Regeln bleiben unangetastet.",
       targetLegend: "Welche Buchungen?",
@@ -1194,6 +1196,13 @@ export const de = {
       send: "Senden",
       dialogTitle: "KI fragen · {view}",
       showInBookings: "In Buchungen anzeigen",
+      next: {
+        label: "Vorschläge für den nächsten Schritt",
+        categorize: { one: "Diese Buchung kategorisieren", other: "Diese {count} Buchungen kategorisieren" },
+        topExpenses: "Wofür habe ich diesen Monat am meisten ausgegeben?",
+        uncategorized: "Welche Buchungen sind ohne Kategorie?",
+        recurring: "Welche regelmäßigen Zahlungen habe ich?",
+      },
       viewingAs:
         "Du siehst Saldo als {name}. Der Chat ist dabei gesperrt: Es wird nichts gefragt oder gespeichert, und gespeicherte Gespräche bleiben privat.",
     },
@@ -1278,6 +1287,8 @@ export const de = {
         "Monatsabo mit offenen Modellen (z. B. GLM, Kimi, DeepSeek), API-Key aus der OpenCode-Konsole. Nutzbar sind die Chat-Completions-Modelle.",
       ollama:
         "Lokales Ollama, kein Key nötig. Aus dem Docker-Container erreicht host.docker.internal den Rechner; sonst die Adresse des Ollama-Servers eintragen.",
+      ollamaCloud:
+        "Die Cloud-Modelle von Ollama, sie laufen auf den Servern von Ollama. Den API-Key legst du auf ollama.com unter Settings → Keys an.",
       customLabel: "Eigene Adresse",
       custom: "Jeder OpenAI- oder Anthropic-kompatible Dienst.",
     },
@@ -1570,12 +1581,42 @@ export const de = {
         "Saldo kann mehrere Zugänge gleichzeitig nutzen. Wer eine Bank verbindet, wählt unter den eingerichteten; bestehende Verbindungen bleiben bei ihrem Zugang. Saldo liest nur, es kann keine Zahlungen auslösen.",
       providerReady: "Eingerichtet",
       providerOff: "Nicht eingerichtet",
+      setup: {
+        enable_banking: {
+          summary: "So richtest du Enable Banking ein",
+          step1:
+            "Bei Enable Banking ein kostenloses Konto anlegen und im Control Panel eine Anwendung registrieren: Umgebung „Production“, den Schlüssel im Browser erzeugen lassen.",
+          step1Link: "Control Panel von Enable Banking",
+          step2:
+            "Als Redirect URL die Rücksprungadresse unten eintragen. Die heruntergeladene .pem-Datei ist der private Schlüssel, es gibt ihn nur dieses eine Mal.",
+          step3:
+            "Die neue Anwendung steht zunächst auf „Inactive“. Mit „Activate by linking accounts“ deine eigenen Konten verknüpfen, das reicht für die private Nutzung.",
+          step3Link: "Anleitung von Enable Banking",
+          step4: "App-ID und Schlüssel unten eintragen und „Speichern und prüfen“ wählen.",
+        },
+        fints: {
+          summary: "So richtest du FinTS ein",
+          step1:
+            "Bei der Deutschen Kreditwirtschaft kostenlos eine FinTS-Produktregistrierung beantragen: Formular ausfüllen und per E-Mail einschicken.",
+          step1Link: "Produktregistrierung auf fints.org",
+          step2: "Die zugeteilte Registrierungsnummer kommt per E-Mail. Unten eintragen und speichern.",
+          step3:
+            "Neue Nummern schalten die Banken erst nach einiger Zeit frei. Bis dahin lehnen sie die Anmeldung ab, oft nur mit „Verarbeitung nicht möglich“.",
+          step4:
+            "Danach unter Konten → Konto hinzufügen → Bank verbinden → FinTS die Bank wählen und mit den Online-Banking-Zugangsdaten anmelden.",
+        },
+      },
       unofficialEnabled: "Eingeschaltet",
       unofficialDisabled: "Ausgeschaltet",
       productVersionFormat: "Nur Buchstaben, Ziffern und Punkte.",
       productVersionLabel: "Produktversion",
       productVersionHint: "Optional; leer lassen für 1.0.",
-      unofficialTitle: "Inoffizielle Zugänge",
+      accessTitle: "Zugänge",
+      setUp: "Einrichten",
+      setUpTitle: "{name} einrichten",
+      turnOn: "Einschalten",
+      turnOff: "Ausschalten",
+      change: "Ändern",
       unofficialIntro:
         "Für Anbieter ohne PSD2- oder FinTS-Zugang. Sie bleiben aus, bis ein Super-User sie hier bewusst einschaltet, und ihre Verbindungen werden zunächst nur auf Anforderung abgerufen.",
       unofficialOn: "{name} ist eingeschaltet.",
@@ -1630,7 +1671,7 @@ export const de = {
       deleted: "Bankverbindung „{name}“ gelöscht. Die Konten und Buchungen bleiben.",
       overviewTitle: "Alle Bankverbindungen",
       overviewIntro:
-        "Jede Verbindung gehört der Person, die sie angelegt hat. Über das Menü (⋯) rufst du ab, erneuerst die Freigabe, planst Abrufe oder trennst die Verbindung – hier oder auf der Seite „Konten“.",
+        "Jede Verbindung gehört der Person, die sie angelegt hat. Über das Menü (⋯) rufst du ab, erneuerst die Freigabe oder trennst die Verbindung – hier oder auf der Seite „Konten“.",
       ownedBy: "von {owner}",
       add: "Bankverbindung hinzufügen",
       needProductId: "Bitte zuerst die Produktregistrierungsnummer speichern.",
@@ -1648,6 +1689,8 @@ export const de = {
         title: "Automatischer Abruf",
         statusOn: "An",
         statusOff: "Aus",
+        summaryOn: "Täglich um {times} Uhr, für alle Verbindungen außer den nur manuell abgerufenen.",
+        summaryOff: "Saldo ruft nicht von selbst ab; abgerufen wird nur über „Konten abrufen“.",
         intro:
           "Saldo ruft zu diesen Uhrzeiten alle eingerichteten Bankverbindungen ab, auch die privaten der Mitglieder. Verbindungen, die nur manuell abgerufen werden (bei „Konten abrufen“ übersprungen), bleiben außen vor.",
         daily: "Täglich automatisch abrufen",
@@ -1690,6 +1733,7 @@ export const de = {
       presetUnconfirmed: "Adresse aus öffentlichen Angaben, mit dieser Bank noch nicht erprobt.",
       otherBank: "Andere Bank (BLZ und Adresse)",
       blz: "BLZ",
+      blzHint: "Steht in deiner IBAN an Stelle 5 bis 12.",
       fintsServer: "FinTS-Adresse",
       login: "Anmeldename",
       customerId: "Kundennummer",
@@ -1770,9 +1814,6 @@ export const de = {
       deleteText: "Der Tag verschwindet von allen Buchungen und aus allen Regeln.",
       intro:
         "Tags ordnen Buchungen quer zu den Kategorien, etwa „Urlaub“ oder „Home Office“. Tags mit dem Hinweis „von KI“ hat die KI angelegt; prüfe sie gelegentlich.",
-      aiBadge: "von KI",
-      onlyAi: "Nur von der KI angelegte",
-      noneFromAi: "Keine von der KI angelegten Tags.",
       bookings: { zero: "Keine Buchung", one: "{count} Buchung", other: "{count} Buchungen" },
       rename: "Umbenennen",
       merge: "Zusammenführen",
@@ -2236,7 +2277,69 @@ export const de = {
     contractUpcomingToday: "{name}: heute fällig",
     contractUpcomingIn: { one: "{name}: morgen fällig", other: "{name}: fällig in {count} Tagen" },
     contractUpcomingExpense: "Abbuchung von voraussichtlich {amount} am {date}.",
-    contractUpcomingIncome: "Eingang von voraussichtlich {amount} am {date}.",
+  },
+  tour: {
+    start: "Einführung ansehen",
+    progress: "{current} von {total}",
+    next: "Weiter",
+    back: "Zurück",
+    skip: "Überspringen",
+    done: "Fertig",
+    inMenu: "Auf dem Handy findest du das im Menü.",
+    setupLinks: {
+      banks: "Bankzugang einrichten",
+      people: "Personen anlegen",
+      backup: "Sicherung einrichten",
+    },
+    steps: {
+      welcome: {
+        title: "Willkommen bei Saldo",
+        text: "Eine kurze Runde durch die wichtigsten Stellen. Saldo liest deine Konten nur, Zahlungen kann es nicht auslösen.",
+      },
+      overview: {
+        title: "Übersicht",
+        text: "Dein Dashboard: Kontostände, Einnahmen, Ausgaben und was diesen Monat noch ansteht. Karten und Zeiträume passt du selbst an.",
+      },
+      accounts: {
+        title: "Konten",
+        text: "Alle Konten mit Saldo und Verlauf. Über „Konto hinzufügen“ verbindest du eine Bank oder legst ein manuelles Konto an.",
+      },
+      transactions: {
+        title: "Buchungen",
+        text: "Jede Buchung zum Suchen, Filtern und Einordnen in Kategorien und Tags. Neue Buchungen sind markiert.",
+      },
+      analysis: { title: "Analyse", text: "Wohin das Geld fließt: Einnahmen und Ausgaben nach Kategorie, Monat und Zeitraum." },
+      contracts: {
+        title: "Verträge",
+        text: "Wiederkehrende Zahlungen wie Miete, Versicherungen oder Abos, mit Erinnerung vor der Fälligkeit.",
+      },
+      search: { title: "Suchen und springen", text: "Von überall zu Seiten, Konten und Buchungen springen, auch ohne Maus." },
+      sync: {
+        title: "Konten abrufen",
+        text: "Holt neue Buchungen und Salden von allen verbundenen Banken. Ist der automatische Abruf eingerichtet, passiert das auch von selbst.",
+      },
+      tasks: {
+        title: "Aufgaben",
+        text: "Was gerade im Hintergrund läuft, etwa ein Bankabruf oder ein Import, und ob du dabei etwas tun musst.",
+      },
+      notifications: {
+        title: "Benachrichtigungen",
+        text: "Hinweise zu Bankverbindungen, fälligen Verträgen und mehr. Welche du bekommst, stellst du in den persönlichen Einstellungen ein.",
+      },
+      chat: {
+        title: "KI fragen",
+        text: "Frag in eigenen Worten nach deinen Finanzen, etwa „Was habe ich im Oktober für Lebensmittel ausgegeben?“",
+      },
+      amounts: { title: "Beträge ausblenden", text: "Verbirgt alle Beträge mit einem Klick, praktisch, wenn jemand mitschaut." },
+      user: {
+        title: "Dein Menü",
+        text: "Persönliche Einstellungen, die Einstellungen, alle Tastenkürzel und diese Einführung zum erneuten Ansehen.",
+      },
+      setup: {
+        title: "Zuerst einrichten",
+        text: "Als Super-User legst du fest, wie Saldo an die Banken kommt, wer mitmacht und wohin gesichert wird.",
+      },
+    },
   },
   accounts: {
     title: "Konten",

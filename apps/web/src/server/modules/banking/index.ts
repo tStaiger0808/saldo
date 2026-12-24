@@ -681,8 +681,9 @@ export async function createConnection(
       asUserError(error, 400);
     }
     const preset = FINTS_PRESETS.find((p) => p.key === data.fints?.preset);
-    const blz = data.fints.blz ?? preset?.blz;
-    const server = data.fints.server ?? preset?.server;
+    const blz = preset?.blz ?? data.fints.blz;
+    const server = preset?.server ?? data.fints.server;
+    if (preset && !blz) throw new UserError(msg("banking.errors.blzFormat"));
     if (!blz || !server) throw new UserError(msg("banking.errors.fintsTarget"));
     const secrets: FintsSecrets = {
       blz,

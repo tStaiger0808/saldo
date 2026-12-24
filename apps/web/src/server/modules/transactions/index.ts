@@ -50,8 +50,8 @@ export const listInput = filterInput.extend({
 });
 
 const ORDER: Record<(typeof TRANSACTION_SORTS)[number], SQL[]> = {
-  newest: [desc(transactions.bookingDate), desc(transactions.id)],
-  oldest: [asc(transactions.bookingDate), asc(transactions.id)],
+  newest: [desc(transactions.bookingDate), sql`${transactions.bookingTime} desc nulls last`, desc(transactions.id)],
+  oldest: [asc(transactions.bookingDate), sql`${transactions.bookingTime} asc nulls first`, asc(transactions.id)],
   largest_expense: [asc(transactions.amountCents), desc(transactions.bookingDate), desc(transactions.id)],
   largest_income: [desc(transactions.amountCents), desc(transactions.bookingDate), desc(transactions.id)],
 };
@@ -207,6 +207,12 @@ async function quickCountsFor(db: Db, view: View, filters: Filters): Promise<Qui
   return { all: row?.all ?? 0, unread: row?.unread ?? 0, uncategorized: row?.uncategorized ?? 0, aiSuggested: row?.aiSuggested ?? 0 };
 }
 
+/** The bookings a list with these filters shows the viewer, as a condition for another query. */
+export async function listedBookings(db: Db, viewer: Viewer, input: z.input<typeof filterInput>): Promise<SQL | undefined> {
+  const filters = filterInput.parse(input);
+  return whereFor(await resolveView(db, viewer, filters.groupId), filters);
+}
+
 /** One page of bookings with the totals and quick filter counts of all bookings matching the filters. */
 export async function listTransactions(db: Db, viewer: Viewer, input: z.input<typeof listInput>) {
   const filters = listInput.parse(input);
@@ -357,6 +363,7 @@ export async function exportCsv(db: Db, viewer: Viewer, input: z.input<typeof fi
 
 export type RawBooking = {
   bookingDate: string;
+  bookingTime?: string | null;
   valueDate?: string | null;
   amountCents: number;
   currency: string;
@@ -427,7 +434,12 @@ export async function importBookings(
 ): Promise<ImportResult> {
   const ids = externalIds(bookings, source);
   const stored = await db
-    .select({ externalId: transactions.externalId, source: transactions.source })
+    .select({
+      id: transactions.id,
+      externalId: transactions.externalId,
+      source: transactions.source,
+      bookingTime: transactions.bookingTime,
+    })
     .from(transactions)
     .where(eq(transactions.accountId, accountId));
   const existing = new Set(stored.map((r) => r.externalId));
@@ -435,6 +447,12 @@ export async function importBookings(
   const unreadFrom = new Date(`${today}T00:00:00Z`);
   unreadFrom.setUTCDate(unreadFrom.getUTCDate() - FIRST_IMPORT_UNREAD_DAYS);
   const unreadFromDay = unreadFrom.toISOString().slice(0, 10);
+  // Bookings stored before times were kept get theirs when the bank delivers them again.
+  const timeless = new Map(stored.filter((r) => r.bookingTime === null).map((r) => [r.externalId, r.id]));
+  for (const [i, { bookingTime }] of bookings.entries()) {
+    const id = timeless.get(ids[i] ?? "");
+    if (id !== undefined && bookingTime) await db.update(transactions).set({ bookingTime }).where(eq(transactions.id, id));
+  }
   const fresh: (typeof transactions.$inferInsert)[] = [];
   bookings.forEach((b, i) => {
     const externalId = ids[i];
@@ -445,6 +463,7 @@ export async function importBookings(
       externalId,
       source,
       bookingDate: b.bookingDate,
+      bookingTime: b.bookingTime ?? null,
       valueDate: b.valueDate ?? null,
       amountCents: b.amountCents,
       currency: cleanCurrency(b.currency),

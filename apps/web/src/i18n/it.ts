@@ -7,6 +7,9 @@ export const it = {
     cancel: "Annulla",
     delete: "Elimina",
     edit: "Modifica",
+    collapse: "Comprimi {name}",
+    expand: "Espandi {name}",
+    opensInNewTab: "(si apre in una nuova scheda)",
     close: "Chiudi",
     add: "Aggiungi",
     create: "Crea",
@@ -22,6 +25,7 @@ export const it = {
     optional: "facoltativo",
     actions: "Azioni",
     actionsFor: "Azioni per {name}",
+    moreActions: "Altre azioni",
     search: "Cerca",
     copy: "Copia",
     copied: "Copiato",
@@ -675,9 +679,8 @@ export const it = {
       bufferHint: "Entrate meno uscite e risparmi",
     },
     charts: {
-      viewLabel: "Visualizzazione: {title}",
-      chart: "Grafico",
-      table: "Tabella",
+      showTable: "Mostra come tabella: {title}",
+      showChart: "Mostra come grafico: {title}",
       noTransactions: "Nessun movimento in questo periodo.",
       svgTitle: "{title}: grafico, valori per mese con il tasto Tab o nella vista tabella",
       slotLabel: "{month}: {values}",
@@ -873,7 +876,6 @@ export const it = {
       hint: "Rilevati negli ultimi 12 mesi",
     },
     ai: {
-      recategorize: "Ricategorizza",
       recategorizeTitle: "Ricategorizza",
       recategorizeIntro: "I movimenti di questa vista vengono inviati all’IA. Le categorie manuali e le tue regole restano invariate.",
       targetLegend: "Quali movimenti?",
@@ -1191,6 +1193,13 @@ export const it = {
       send: "Invia",
       dialogTitle: "Chiedi all’IA · {view}",
       showInBookings: "Mostra nei movimenti",
+      next: {
+        label: "Prossimi passi suggeriti",
+        categorize: { one: "Categorizza questo movimento", other: "Categorizza questi {count} movimenti" },
+        topExpenses: "Per cosa ho speso di più questo mese?",
+        uncategorized: "Quali movimenti sono senza categoria?",
+        recurring: "Quali pagamenti ricorrenti ho?",
+      },
       viewingAs:
         "Stai vedendo Saldo come {name}. Nel frattempo la chat è bloccata: non viene chiesto né salvato nulla e le conversazioni salvate restano private.",
     },
@@ -1275,6 +1284,7 @@ export const it = {
         "Abbonamento mensile con modelli aperti (ad es. GLM, Kimi, DeepSeek), chiave API dalla console OpenCode. Si possono usare i modelli Chat Completions.",
       ollama:
         "Ollama in locale, nessuna chiave necessaria. Dal container Docker, host.docker.internal raggiunge il computer host; altrimenti inserisci l’indirizzo del server Ollama.",
+      ollamaCloud: "I modelli cloud di Ollama, eseguiti sui server di Ollama. Crea la chiave API su ollama.com in Settings → Keys.",
       customLabel: "Indirizzo personalizzato",
       custom: "Qualsiasi servizio compatibile con OpenAI o Anthropic.",
     },
@@ -1571,12 +1581,41 @@ export const it = {
         "Saldo può usare più accessi contemporaneamente. Chi collega una banca sceglie tra quelli configurati; i collegamenti esistenti restano al loro accesso. Saldo legge soltanto, non può disporre pagamenti.",
       providerReady: "Configurato",
       providerOff: "Non configurato",
+      setup: {
+        enable_banking: {
+          summary: "Come configurare Enable Banking",
+          step1:
+            "Creare un account gratuito su Enable Banking e registrare un’applicazione nel Control Panel: ambiente «Production», chiave generata dal browser.",
+          step1Link: "Control Panel di Enable Banking",
+          step2:
+            "Inserire l’indirizzo di ritorno qui sotto come Redirect URL. Il file .pem scaricato è la chiave privata e viene fornito una sola volta.",
+          step3:
+            "La nuova applicazione è inizialmente «Inactive». Con «Activate by linking accounts» collega i tuoi conti, per l’uso privato basta così.",
+          step3Link: "Guida di Enable Banking",
+          step4: "Inserire l’ID dell’app e la chiave qui sotto e scegliere «Salva e verifica».",
+        },
+        fints: {
+          summary: "Come configurare FinTS",
+          step1:
+            "Richiedere gratuitamente alla Deutsche Kreditwirtschaft una registrazione del prodotto FinTS: compilare il modulo e inviarlo via e-mail.",
+          step1Link: "Registrazione del prodotto su fints.org",
+          step2: "Il numero di registrazione assegnato arriva via e-mail. Inserirlo qui sotto e salvare.",
+          step3:
+            "Le banche accettano i nuovi numeri solo dopo un po’ di tempo. Fino ad allora rifiutano l’accesso, spesso solo con «Verarbeitung nicht möglich».",
+          step4: "Poi in Conti → Aggiungi conto → Collega una banca → FinTS scegliere la banca e accedere con i dati dell’home banking.",
+        },
+      },
       unofficialEnabled: "Attivo",
       unofficialDisabled: "Disattivato",
       productVersionFormat: "Solo lettere, cifre e punti.",
       productVersionLabel: "Versione del prodotto",
       productVersionHint: "Facoltativa; lascia vuoto per 1.0.",
-      unofficialTitle: "Accessi non ufficiali",
+      accessTitle: "Accessi",
+      setUp: "Configura",
+      setUpTitle: "Configura {name}",
+      turnOn: "Attiva",
+      turnOff: "Disattiva",
+      change: "Modifica",
       unofficialIntro:
         "Per fornitori senza accesso PSD2 o FinTS. Restano disattivati finché un super-utente non li attiva qui consapevolmente, e i loro collegamenti all’inizio vengono sincronizzati solo su richiesta.",
       unofficialOn: "{name} è attivo.",
@@ -1631,7 +1670,7 @@ export const it = {
       deleted: "Collegamento bancario «{name}» eliminato. Conti e movimenti restano.",
       overviewTitle: "Tutti i collegamenti bancari",
       overviewIntro:
-        "Ogni collegamento appartiene alla persona che l’ha creato. Dal menu (⋯) sincronizzi, rinnovi l’autorizzazione, pianifichi o scolleghi – qui o nella pagina «Conti».",
+        "Ogni collegamento appartiene alla persona che l’ha creato. Dal menu (⋯) sincronizzi, rinnovi l’autorizzazione o scolleghi – qui o nella pagina «Conti».",
       ownedBy: "di {owner}",
       add: "Aggiungi collegamento bancario",
       needProductId: "Salva prima il numero di registrazione del prodotto.",
@@ -1649,6 +1688,8 @@ export const it = {
         title: "Sincronizzazione automatica",
         statusOn: "Attiva",
         statusOff: "Disattivata",
+        summaryOn: "Ogni giorno alle {times}, per tutti i collegamenti tranne quelli sincronizzati solo a mano.",
+        summaryOff: "Saldo non sincronizza da solo; la sincronizzazione avviene solo con «Sincronizza i conti».",
         intro:
           "A questi orari Saldo sincronizza tutti i collegamenti bancari configurati, compresi quelli privati dei membri. I collegamenti sincronizzati solo manualmente (saltati in «Sincronizza i conti») restano esclusi.",
         daily: "Sincronizza automaticamente ogni giorno",
@@ -1691,6 +1732,7 @@ export const it = {
       presetUnconfirmed: "Indirizzo ricavato da informazioni pubbliche, non ancora provato con questa banca.",
       otherBank: "Altra banca (BLZ e indirizzo)",
       blz: "Codice bancario (BLZ)",
+      blzHint: "Cifre da 5 a 12 del tuo IBAN.",
       fintsServer: "Indirizzo FinTS",
       login: "Nome di accesso",
       customerId: "Numero cliente",
@@ -1771,9 +1813,6 @@ export const it = {
       deleteText: "Il tag viene rimosso da tutti i movimenti e da tutte le regole.",
       intro:
         "I tag raggruppano i movimenti oltre le categorie, per esempio «Vacanze» o «Home office». I tag con l’indicazione «dall’IA» li ha creati l’IA; controllali ogni tanto.",
-      aiBadge: "dall’IA",
-      onlyAi: "Solo quelli creati dall’IA",
-      noneFromAi: "Nessun tag creato dall’IA.",
       bookings: { zero: "Nessun movimento", one: "{count} movimento", other: "{count} movimenti" },
       rename: "Rinomina",
       merge: "Unisci",
@@ -2237,7 +2276,69 @@ export const it = {
     contractUpcomingToday: "{name}: in scadenza oggi",
     contractUpcomingIn: { one: "{name}: in scadenza domani", other: "{name}: in scadenza tra {count} giorni" },
     contractUpcomingExpense: "Addebito previsto di circa {amount} il {date}.",
-    contractUpcomingIncome: "Accredito previsto di circa {amount} il {date}.",
+  },
+  tour: {
+    start: "Mostra introduzione",
+    progress: "{current} di {total}",
+    next: "Avanti",
+    back: "Indietro",
+    skip: "Salta",
+    done: "Fine",
+    inMenu: "Sul telefono lo trovi nel menu.",
+    setupLinks: {
+      banks: "Configura l’accesso bancario",
+      people: "Aggiungi persone",
+      backup: "Configura il backup",
+    },
+    steps: {
+      welcome: {
+        title: "Benvenuto in Saldo",
+        text: "Un breve giro dei punti più importanti. Saldo legge soltanto i tuoi conti, non può eseguire pagamenti.",
+      },
+      overview: {
+        title: "Panoramica",
+        text: "La tua dashboard: saldi, entrate, uscite e cosa è ancora in scadenza questo mese. Schede e periodi li scegli tu.",
+      },
+      accounts: {
+        title: "Conti",
+        text: "Tutti i conti con saldo e andamento. Con «Aggiungi conto» colleghi una banca o crei un conto manuale.",
+      },
+      transactions: {
+        title: "Movimenti",
+        text: "Ogni movimento da cercare, filtrare e assegnare a categorie e tag. I nuovi movimenti sono evidenziati.",
+      },
+      analysis: { title: "Analisi", text: "Dove vanno i soldi: entrate e uscite per categoria, mese e periodo." },
+      contracts: {
+        title: "Contratti",
+        text: "Pagamenti ricorrenti come affitto, assicurazioni o abbonamenti, con un promemoria prima della scadenza.",
+      },
+      search: { title: "Cerca e vai a", text: "Da qualsiasi punto vai a pagine, conti e movimenti, anche senza mouse." },
+      sync: {
+        title: "Sincronizza i conti",
+        text: "Scarica nuovi movimenti e saldi da tutte le banche collegate. Con la sincronizzazione automatica avviene anche da sola.",
+      },
+      tasks: {
+        title: "Attività",
+        text: "Cosa è in corso in background, come una sincronizzazione bancaria o un’importazione, e se devi fare qualcosa.",
+      },
+      notifications: {
+        title: "Notifiche",
+        text: "Avvisi su collegamenti bancari, contratti in scadenza e altro. Quali ricevere lo scegli nelle impostazioni personali.",
+      },
+      chat: {
+        title: "Chiedi all’IA",
+        text: "Fai domande sulle tue finanze con parole tue, ad esempio «Quanto ho speso in spesa alimentare a ottobre?»",
+      },
+      amounts: { title: "Nascondi gli importi", text: "Nasconde tutti gli importi con un clic, utile quando qualcuno guarda." },
+      user: {
+        title: "Il tuo menu",
+        text: "Impostazioni personali, impostazioni, tutte le scorciatoie da tastiera e questa introduzione da rivedere.",
+      },
+      setup: {
+        title: "Da configurare prima",
+        text: "Come super-utente decidi come Saldo accede alle banche, chi partecipa e dove vanno i backup.",
+      },
+    },
   },
   accounts: {
     title: "Conti",

@@ -7,6 +7,9 @@ export const en = {
     cancel: "Cancel",
     delete: "Delete",
     edit: "Edit",
+    collapse: "Collapse {name}",
+    expand: "Expand {name}",
+    opensInNewTab: "(opens in a new tab)",
     close: "Close",
     add: "Add",
     create: "Create",
@@ -22,6 +25,7 @@ export const en = {
     optional: "optional",
     actions: "Actions",
     actionsFor: "Actions for {name}",
+    moreActions: "More actions",
     search: "Search",
     copy: "Copy",
     copied: "Copied",
@@ -674,9 +678,8 @@ export const en = {
       bufferHint: "Income minus expenses and savings",
     },
     charts: {
-      viewLabel: "Display: {title}",
-      chart: "Chart",
-      table: "Table",
+      showTable: "Show as table: {title}",
+      showChart: "Show as chart: {title}",
       noTransactions: "No transactions in this period.",
       svgTitle: "{title}: chart; values per month via the Tab key or in the table view",
       slotLabel: "{month}: {values}",
@@ -871,7 +874,6 @@ export const en = {
       hint: "Detected from the last 12 months",
     },
     ai: {
-      recategorize: "Recategorize",
       recategorizeTitle: "Recategorize",
       recategorizeIntro: "Bookings of this view go to the AI. Manual categories and your own rules stay untouched.",
       targetLegend: "Which bookings?",
@@ -1188,6 +1190,13 @@ export const en = {
       send: "Send",
       dialogTitle: "Ask AI · {view}",
       showInBookings: "Show in bookings",
+      next: {
+        label: "Suggested next steps",
+        categorize: { one: "Categorize this transaction", other: "Categorize these {count} transactions" },
+        topExpenses: "What did I spend the most on this month?",
+        uncategorized: "Which transactions have no category?",
+        recurring: "Which recurring payments do I have?",
+      },
       viewingAs:
         "You are viewing Saldo as {name}. The chat is locked meanwhile: nothing is asked or saved, and saved conversations stay private.",
     },
@@ -1272,6 +1281,7 @@ export const en = {
         "Monthly subscription with open models (e.g. GLM, Kimi, DeepSeek), API key from the OpenCode console. The Chat Completions models can be used.",
       ollama:
         "Local Ollama, no key needed. From the Docker container, host.docker.internal reaches the host machine; otherwise enter the Ollama server’s address.",
+      ollamaCloud: "Ollama’s cloud models, running on Ollama’s servers. Create the API key on ollama.com under Settings → Keys.",
       customLabel: "Custom address",
       custom: "Any OpenAI- or Anthropic-compatible service.",
     },
@@ -1561,12 +1571,42 @@ export const en = {
         "Saldo can use several accesses at the same time. Whoever connects a bank chooses among those that are set up; existing connections stay with their access. Saldo only reads; it cannot make payments.",
       providerReady: "Set up",
       providerOff: "Not set up",
+      setup: {
+        enable_banking: {
+          summary: "How to set up Enable Banking",
+          step1:
+            "Create a free account with Enable Banking and register an application in the Control Panel: environment “Production”, let the browser generate the key.",
+          step1Link: "Enable Banking Control Panel",
+          step2:
+            "Enter the return address below as the redirect URL. The downloaded .pem file is the private key; you only get it this once.",
+          step3:
+            "The new application starts as “Inactive”. Use “Activate by linking accounts” to link your own accounts, which is enough for personal use.",
+          step3Link: "Enable Banking's guide",
+          step4: "Enter the app ID and key below and choose “Save and check”.",
+        },
+        fints: {
+          summary: "How to set up FinTS",
+          step1:
+            "Apply to the German Banking Industry Committee (Deutsche Kreditwirtschaft) for a free FinTS product registration: fill in the form and send it by email.",
+          step1Link: "Product registration on fints.org",
+          step2: "The registration number you are given arrives by email. Enter it below and save.",
+          step3:
+            "Banks only accept new numbers after a while. Until then they reject the login, often just with “Verarbeitung nicht möglich”.",
+          step4:
+            "Then go to Accounts → Add account → Connect a bank → FinTS, choose the bank and sign in with your online banking details.",
+        },
+      },
       unofficialEnabled: "On",
       unofficialDisabled: "Off",
       productVersionFormat: "Only letters, digits and dots.",
       productVersionLabel: "Product version",
       productVersionHint: "Optional; leave empty for 1.0.",
-      unofficialTitle: "Unofficial accesses",
+      accessTitle: "Accesses",
+      setUp: "Set up",
+      setUpTitle: "Set up {name}",
+      turnOn: "Turn on",
+      turnOff: "Turn off",
+      change: "Change",
       unofficialIntro:
         "For providers without PSD2 or FinTS access. They stay off until a superuser deliberately turns them on here, and their connections are at first only synced on request.",
       unofficialOn: "{name} is on.",
@@ -1621,7 +1661,7 @@ export const en = {
       deleted: "Bank connection “{name}” deleted. The accounts and transactions remain.",
       overviewTitle: "All bank connections",
       overviewIntro:
-        "Each connection belongs to the person who created it. Use the menu (⋯) to sync, renew the authorisation, schedule syncs or disconnect – here or on the “Accounts” page.",
+        "Each connection belongs to the person who created it. Use the menu (⋯) to sync, renew the authorisation or disconnect – here or on the “Accounts” page.",
       ownedBy: "by {owner}",
       add: "Add bank connection",
       needProductId: "Please save the product registration number first.",
@@ -1639,6 +1679,8 @@ export const en = {
         title: "Automatic sync",
         statusOn: "On",
         statusOff: "Off",
+        summaryOn: "Daily at {times}, for all connections except those synced manually only.",
+        summaryOff: "Saldo does not sync by itself; syncing happens only through “Sync accounts”.",
         intro:
           "At these times Saldo syncs every connection that is set up, members’ private ones included. Connections synced only manually (skipped in “Sync accounts”) are left out.",
         daily: "Sync automatically every day",
@@ -1681,6 +1723,7 @@ export const en = {
       presetUnconfirmed: "Address taken from public information, not yet tested with this bank.",
       otherBank: "Other bank (bank code and address)",
       blz: "Bank code (BLZ)",
+      blzHint: "Digits 5 to 12 of your IBAN.",
       fintsServer: "FinTS address",
       login: "Login name",
       customerId: "Customer number",
@@ -1761,9 +1804,6 @@ export const en = {
       deleteText: "The tag is removed from all transactions and all rules.",
       intro:
         "Tags group transactions across categories, such as “Holiday” or “Home office”. Tags marked “by AI” were created by the AI; review them now and then.",
-      aiBadge: "by AI",
-      onlyAi: "Only created by the AI",
-      noneFromAi: "No tags created by the AI.",
       bookings: { zero: "No transactions", one: "{count} transaction", other: "{count} transactions" },
       rename: "Rename",
       merge: "Merge",
@@ -2224,7 +2264,69 @@ export const en = {
     contractUpcomingToday: "{name}: due today",
     contractUpcomingIn: { one: "{name}: due tomorrow", other: "{name}: due in {count} days" },
     contractUpcomingExpense: "A charge of about {amount} is expected on {date}.",
-    contractUpcomingIncome: "A payment of about {amount} is expected on {date}.",
+  },
+  tour: {
+    start: "Show introduction",
+    progress: "{current} of {total}",
+    next: "Next",
+    back: "Back",
+    skip: "Skip",
+    done: "Done",
+    inMenu: "On a phone you find it in the menu.",
+    setupLinks: {
+      banks: "Set up bank access",
+      people: "Add people",
+      backup: "Set up backups",
+    },
+    steps: {
+      welcome: {
+        title: "Welcome to Saldo",
+        text: "A short round through the most important places. Saldo only reads your accounts; it cannot make payments.",
+      },
+      overview: {
+        title: "Overview",
+        text: "Your dashboard: balances, income, spending and what is still due this month. You choose the cards and periods.",
+      },
+      accounts: {
+        title: "Accounts",
+        text: "All accounts with balance and history. “Add account” connects a bank or creates a manual account.",
+      },
+      transactions: {
+        title: "Transactions",
+        text: "Every transaction to search, filter and sort into categories and tags. New transactions are marked.",
+      },
+      analysis: { title: "Analysis", text: "Where the money goes: income and spending by category, month and period." },
+      contracts: {
+        title: "Contracts",
+        text: "Recurring payments such as rent, insurance or subscriptions, with a reminder before they are due.",
+      },
+      search: { title: "Search and jump", text: "Jump to pages, accounts and transactions from anywhere, even without a mouse." },
+      sync: {
+        title: "Sync accounts",
+        text: "Gets new transactions and balances from all connected banks. With automatic syncing set up, this also happens by itself.",
+      },
+      tasks: {
+        title: "Tasks",
+        text: "What is running in the background, such as a bank sync or an import, and whether you need to do something.",
+      },
+      notifications: {
+        title: "Notifications",
+        text: "Notes on bank connections, contracts that are due and more. You choose which ones you get in your personal settings.",
+      },
+      chat: {
+        title: "Ask AI",
+        text: "Ask about your finances in your own words, for example “What did I spend on groceries in October?”",
+      },
+      amounts: { title: "Hide amounts", text: "Hides all amounts with one click, handy when someone is looking over your shoulder." },
+      user: {
+        title: "Your menu",
+        text: "Personal settings, the settings, all keyboard shortcuts and this introduction to watch again.",
+      },
+      setup: {
+        title: "Set up first",
+        text: "As a superuser you decide how Saldo reaches the banks, who takes part and where backups go.",
+      },
+    },
   },
   accounts: {
     title: "Accounts",

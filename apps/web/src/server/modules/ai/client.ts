@@ -22,7 +22,7 @@ export const DEFAULT_BASE_URLS: Record<ProviderKind, string> = {
   anthropic: "https://api.anthropic.com/v1",
 };
 export type ProviderPreset = {
-  id: "openai" | "anthropic" | "opencode" | "opencode-go" | "ollama" | "custom";
+  id: "openai" | "anthropic" | "opencode" | "opencode-go" | "ollama" | "ollama-cloud" | "custom";
   label: string;
   kind: ProviderKind;
   baseUrl: string;
@@ -63,6 +63,14 @@ const PRESETS: (Omit<ProviderPreset, "label" | "hint"> & { label: string | null;
     baseUrl: "http://host.docker.internal:11434/v1",
     keyRequired: false,
     hint: "ai.presets.ollama",
+  },
+  {
+    id: "ollama-cloud",
+    label: "Ollama Cloud",
+    kind: "openai",
+    baseUrl: "https://ollama.com/v1",
+    keyRequired: true,
+    hint: "ai.presets.ollamaCloud",
   },
   { id: "custom", label: null, kind: "openai", baseUrl: "", keyRequired: false, hint: "ai.presets.custom" },
 ];

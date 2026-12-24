@@ -7,6 +7,9 @@ export const fr = {
     cancel: "Annuler",
     delete: "Supprimer",
     edit: "Modifier",
+    collapse: "Replier «\u202f{name}\u202f»",
+    expand: "Déplier «\u202f{name}\u202f»",
+    opensInNewTab: "(s’ouvre dans un nouvel onglet)",
     close: "Fermer",
     add: "Ajouter",
     create: "Créer",
@@ -22,6 +25,7 @@ export const fr = {
     optional: "facultatif",
     actions: "Actions",
     actionsFor: "Actions pour {name}",
+    moreActions: "Plus d’actions",
     search: "Rechercher",
     copy: "Copier",
     copied: "Copié",
@@ -686,9 +690,8 @@ export const fr = {
       bufferHint: "Revenus moins dépenses et épargne",
     },
     charts: {
-      viewLabel: "Affichage\u00a0: {title}",
-      chart: "Graphique",
-      table: "Tableau",
+      showTable: "Afficher en tableau\u00a0: {title}",
+      showChart: "Afficher en graphique\u00a0: {title}",
       noTransactions: "Aucune opération sur cette période.",
       svgTitle: "{title}\u00a0: graphique, valeurs par mois avec la touche Tab ou dans la vue tableau",
       slotLabel: "{month}\u00a0: {values}",
@@ -887,7 +890,6 @@ export const fr = {
       hint: "Détectés sur les 12 derniers mois",
     },
     ai: {
-      recategorize: "Recatégoriser",
       recategorizeTitle: "Recatégoriser",
       recategorizeIntro:
         "Les opérations de cette vue sont envoyées à l’IA. Les catégories manuelles et vos propres règles restent intactes.",
@@ -1209,6 +1211,13 @@ export const fr = {
       send: "Envoyer",
       dialogTitle: "Demander à l’IA · {view}",
       showInBookings: "Afficher dans les opérations",
+      next: {
+        label: "Prochaines étapes suggérées",
+        categorize: { one: "Catégoriser cette opération", other: "Catégoriser ces {count} opérations" },
+        topExpenses: "Quelles sont mes plus grosses dépenses ce mois-ci\u202f?",
+        uncategorized: "Quelles opérations n’ont pas de catégorie\u202f?",
+        recurring: "Quels sont mes paiements récurrents\u202f?",
+      },
       viewingAs:
         "Vous consultez Saldo en tant que {name}. Le chat est bloqué pendant ce temps : rien n’est demandé ni enregistré, et les conversations enregistrées restent privées.",
     },
@@ -1293,6 +1302,7 @@ export const fr = {
         "Abonnement mensuel avec des modèles ouverts (p. ex. GLM, Kimi, DeepSeek), clé API depuis la console OpenCode. Les modèles Chat Completions sont utilisables.",
       ollama:
         "Ollama en local, aucune clé nécessaire. Depuis le conteneur Docker, host.docker.internal atteint la machine hôte\u202f; sinon, saisissez l’adresse du serveur Ollama.",
+      ollamaCloud: "Les modèles cloud d’Ollama, exécutés sur les serveurs d’Ollama. Créez la clé API sur ollama.com sous Settings → Keys.",
       customLabel: "Adresse personnalisée",
       custom: "Tout service compatible OpenAI ou Anthropic.",
     },
@@ -1597,12 +1607,42 @@ export const fr = {
         "Saldo peut utiliser plusieurs accès à la fois. Qui connecte une banque choisit parmi ceux qui sont configurés\u202f; les connexions existantes gardent leur accès. Saldo lit seulement, il ne peut effectuer aucun paiement.",
       providerReady: "Configuré",
       providerOff: "Non configuré",
+      setup: {
+        enable_banking: {
+          summary: "Configurer Enable Banking",
+          step1:
+            "Créer un compte gratuit chez Enable Banking et enregistrer une application dans le Control Panel\u00a0: environnement «\u202fProduction\u202f», clé générée par le navigateur.",
+          step1Link: "Control Panel d’Enable Banking",
+          step2:
+            "Indiquer l’adresse de retour ci-dessous comme Redirect URL. Le fichier .pem téléchargé est la clé privée, il n’est fourni qu’une seule fois.",
+          step3:
+            "La nouvelle application est d’abord «\u202fInactive\u202f». Avec «\u202fActivate by linking accounts\u202f», reliez vos propres comptes, cela suffit pour un usage privé.",
+          step3Link: "Guide d’Enable Banking",
+          step4: "Saisir l’ID de l’application et la clé ci-dessous, puis choisir «\u202fEnregistrer et vérifier\u202f».",
+        },
+        fints: {
+          summary: "Configurer FinTS",
+          step1:
+            "Demander gratuitement un enregistrement de produit FinTS auprès de la Deutsche Kreditwirtschaft\u00a0: remplir le formulaire et l’envoyer par e-mail.",
+          step1Link: "Enregistrement de produit sur fints.org",
+          step2: "Le numéro d’enregistrement attribué arrive par e-mail. Le saisir ci-dessous et enregistrer.",
+          step3:
+            "Les banques n’acceptent les nouveaux numéros qu’après un certain temps. D’ici là, elles refusent la connexion, souvent avec un simple «\u202fVerarbeitung nicht möglich\u202f».",
+          step4:
+            "Ensuite, dans Comptes → Ajouter un compte → Connecter une banque → FinTS, choisir la banque et se connecter avec ses identifiants de banque en ligne.",
+        },
+      },
       unofficialEnabled: "Activé",
       unofficialDisabled: "Désactivé",
       productVersionFormat: "Uniquement des lettres, des chiffres et des points.",
       productVersionLabel: "Version du produit",
       productVersionHint: "Facultatif\u202f; laisser vide pour 1.0.",
-      unofficialTitle: "Accès non officiels",
+      accessTitle: "Accès",
+      setUp: "Configurer",
+      setUpTitle: "Configurer {name}",
+      turnOn: "Activer",
+      turnOff: "Désactiver",
+      change: "Modifier",
       unofficialIntro:
         "Pour les fournisseurs sans accès DSP2 ni FinTS. Ils restent désactivés jusqu’à ce qu’un super-utilisateur les active ici en connaissance de cause, et leurs connexions ne sont d’abord synchronisées que sur demande.",
       unofficialOn: "{name} est activé.",
@@ -1657,7 +1697,7 @@ export const fr = {
       deleted: "Connexion bancaire «\u202f{name}\u202f» supprimée. Les comptes et les opérations sont conservés.",
       overviewTitle: "Toutes les connexions bancaires",
       overviewIntro:
-        "Chaque connexion appartient à la personne qui l’a créée. Le menu (⋯) permet de synchroniser, de renouveler l’autorisation, de planifier ou de déconnecter – ici ou sur la page «\u202fComptes\u202f».",
+        "Chaque connexion appartient à la personne qui l’a créée. Le menu (⋯) permet de synchroniser, de renouveler l’autorisation ou de déconnecter – ici ou sur la page «\u202fComptes\u202f».",
       ownedBy: "de {owner}",
       add: "Ajouter une connexion bancaire",
       needProductId: "Veuillez d’abord enregistrer le numéro d’enregistrement du produit.",
@@ -1675,6 +1715,8 @@ export const fr = {
         title: "Synchronisation automatique",
         statusOn: "Activée",
         statusOff: "Désactivée",
+        summaryOn: "Tous les jours à {times}, pour toutes les connexions sauf celles synchronisées uniquement à la main.",
+        summaryOff: "Saldo ne synchronise pas tout seul ; la synchronisation passe uniquement par « Synchroniser les comptes ».",
         intro:
           "À ces horaires, Saldo synchronise toutes les connexions bancaires configurées, y compris les connexions privées des membres. Les connexions synchronisées uniquement à la main (ignorées dans «\u202fSynchroniser les comptes\u202f») sont exclues.",
         daily: "Synchroniser automatiquement chaque jour",
@@ -1718,6 +1760,7 @@ export const fr = {
       presetUnconfirmed: "Adresse issue d’informations publiques, pas encore testée avec cette banque.",
       otherBank: "Autre banque (BLZ et adresse)",
       blz: "Code bancaire (BLZ)",
+      blzHint: "Chiffres 5 à 12 de votre IBAN.",
       fintsServer: "Adresse FinTS",
       login: "Identifiant",
       customerId: "Numéro client",
@@ -1798,9 +1841,6 @@ export const fr = {
       deleteText: "L’étiquette est retirée de toutes les opérations et de toutes les règles.",
       intro:
         "Les étiquettes regroupent les opérations au-delà des catégories, par exemple «\u202fVacances\u202f» ou «\u202fTélétravail\u202f». Les étiquettes marquées «\u202fpar l’IA\u202f» ont été créées par l’IA\u202f; vérifiez-les de temps en temps.",
-      aiBadge: "par l’IA",
-      onlyAi: "Seulement celles créées par l’IA",
-      noneFromAi: "Aucune étiquette créée par l’IA.",
       bookings: { zero: "Aucune opération", one: "{count} opération", other: "{count} opérations" },
       rename: "Renommer",
       merge: "Fusionner",
@@ -2270,7 +2310,69 @@ export const fr = {
     contractUpcomingToday: "{name} : échéance aujourd’hui",
     contractUpcomingIn: { one: "{name} : échéance demain", other: "{name} : échéance dans {count} jours" },
     contractUpcomingExpense: "Prélèvement d’environ {amount} prévu le {date}.",
-    contractUpcomingIncome: "Encaissement d’environ {amount} prévu le {date}.",
+  },
+  tour: {
+    start: "Voir l’introduction",
+    progress: "{current} sur {total}",
+    next: "Suivant",
+    back: "Retour",
+    skip: "Passer",
+    done: "Terminé",
+    inMenu: "Sur un téléphone, vous le trouvez dans le menu.",
+    setupLinks: {
+      banks: "Configurer l’accès bancaire",
+      people: "Ajouter des personnes",
+      backup: "Configurer la sauvegarde",
+    },
+    steps: {
+      welcome: {
+        title: "Bienvenue dans Saldo",
+        text: "Un petit tour des endroits les plus importants. Saldo lit seulement vos comptes, il ne peut pas effectuer de paiements.",
+      },
+      overview: {
+        title: "Vue d’ensemble",
+        text: "Votre tableau de bord : soldes, revenus, dépenses et ce qui reste à payer ce mois-ci. Vous choisissez les cartes et les périodes.",
+      },
+      accounts: {
+        title: "Comptes",
+        text: "Tous les comptes avec solde et historique. « Ajouter un compte » connecte une banque ou crée un compte manuel.",
+      },
+      transactions: {
+        title: "Opérations",
+        text: "Chaque opération à rechercher, filtrer et classer par catégories et tags. Les nouvelles opérations sont signalées.",
+      },
+      analysis: { title: "Analyse", text: "Où va l’argent : revenus et dépenses par catégorie, mois et période." },
+      contracts: {
+        title: "Contrats",
+        text: "Paiements récurrents comme le loyer, les assurances ou les abonnements, avec un rappel avant l’échéance.",
+      },
+      search: { title: "Rechercher et aller à", text: "Aller de partout vers les pages, comptes et opérations, même sans souris." },
+      sync: {
+        title: "Synchroniser les comptes",
+        text: "Récupère les nouvelles opérations et les soldes de toutes les banques connectées. Avec la synchronisation automatique, cela se fait aussi tout seul.",
+      },
+      tasks: {
+        title: "Tâches",
+        text: "Ce qui tourne en arrière-plan, comme une synchronisation bancaire ou un import, et si vous devez intervenir.",
+      },
+      notifications: {
+        title: "Notifications",
+        text: "Avis sur les connexions bancaires, les contrats arrivant à échéance et plus encore. Vous choisissez lesquels recevoir dans vos paramètres personnels.",
+      },
+      chat: {
+        title: "Demander à l’IA",
+        text: "Posez des questions sur vos finances avec vos propres mots, par exemple « Combien ai-je dépensé en courses en octobre ? »",
+      },
+      amounts: { title: "Masquer les montants", text: "Masque tous les montants d’un clic, pratique quand quelqu’un regarde." },
+      user: {
+        title: "Votre menu",
+        text: "Paramètres personnels, paramètres, tous les raccourcis clavier et cette introduction à revoir.",
+      },
+      setup: {
+        title: "À configurer d’abord",
+        text: "En tant que super-utilisateur, vous décidez comment Saldo accède aux banques, qui participe et où vont les sauvegardes.",
+      },
+    },
   },
   accounts: {
     title: "Comptes",

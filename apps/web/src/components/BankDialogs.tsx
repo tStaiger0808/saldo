@@ -50,7 +50,7 @@ export function UnofficialWarning({ provider }: { provider: UnofficialProvider }
   );
 }
 
-function Footer({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
+export function Footer({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
   const t = useT();
   return (
     <>
@@ -90,12 +90,13 @@ export function AddFintsDialog({
   const t = useT();
   const custom = preset === "";
   const chosen = settings.fintsPresets.find((p) => p.key === preset);
+  const ownBlz = custom || chosen?.blz === null;
 
   async function submit() {
     if (
       !check({
         name: name.trim() ? undefined : t("banking.dialogs.nameRequired"),
-        blz: custom && !/^\d{8}$/.test(blz.trim()) ? t("banking.dialogs.blzFormat") : undefined,
+        blz: ownBlz && !/^\d{8}$/.test(blz.trim()) ? t("banking.dialogs.blzFormat") : undefined,
         server: custom && !server.trim().startsWith("https://") ? t("banking.dialogs.serverHttps") : undefined,
         login: login.trim() ? undefined : t("banking.dialogs.loginRequired"),
         pin: pin ? undefined : t("banking.dialogs.pinRequired"),
@@ -107,7 +108,7 @@ export function AddFintsDialog({
         name: name.trim(),
         visibility,
         fints: {
-          ...(custom ? { blz: blz.trim(), server: server.trim() } : { preset }),
+          ...(custom ? { blz: blz.trim(), server: server.trim() } : { preset, ...(ownBlz ? { blz: blz.trim() } : {}) }),
           login: login.trim(),
           customerId: customerId.trim() || undefined,
           pin,
@@ -157,39 +158,39 @@ export function AddFintsDialog({
             </select>
           )}
         </Field>
+        {ownBlz && (
+          <Field label={t("banking.dialogs.blz")} hint={t("banking.dialogs.blzHint")} error={errors.blz}>
+            {(control) => (
+              <input
+                {...control}
+                className="mono"
+                inputMode="numeric"
+                value={blz}
+                maxLength={8}
+                onChange={(event) => {
+                  setBlz(event.target.value);
+                  clear("blz");
+                }}
+              />
+            )}
+          </Field>
+        )}
         {custom && (
-          <>
-            <Field label={t("banking.dialogs.blz")} error={errors.blz}>
-              {(control) => (
-                <input
-                  {...control}
-                  className="mono"
-                  inputMode="numeric"
-                  value={blz}
-                  maxLength={8}
-                  onChange={(event) => {
-                    setBlz(event.target.value);
-                    clear("blz");
-                  }}
-                />
-              )}
-            </Field>
-            <Field label={t("banking.dialogs.fintsServer")} error={errors.server}>
-              {(control) => (
-                <input
-                  {...control}
-                  className="mono"
-                  type="url"
-                  value={server}
-                  placeholder="https://"
-                  onChange={(event) => {
-                    setServer(event.target.value);
-                    clear("server");
-                  }}
-                />
-              )}
-            </Field>
-          </>
+          <Field label={t("banking.dialogs.fintsServer")} error={errors.server}>
+            {(control) => (
+              <input
+                {...control}
+                className="mono"
+                type="url"
+                value={server}
+                placeholder="https://"
+                onChange={(event) => {
+                  setServer(event.target.value);
+                  clear("server");
+                }}
+              />
+            )}
+          </Field>
         )}
         <Field label={t("banking.dialogs.login")} error={errors.login}>
           {(control) => (

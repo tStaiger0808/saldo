@@ -84,6 +84,7 @@ export function PaletteLauncher({ role, tip }: { role: Role; tip: (label: string
       <button
         type="button"
         className="nav-link nav-search"
+        data-tour="palette"
         aria-haspopup="dialog"
         aria-keyshortcuts={hint.aria}
         onClick={() => setOpen(true)}

@@ -19,7 +19,7 @@ export function CopyButton({ text, label, className = "btn" }: { text: string; l
   return (
     <button type="button" className={className} onClick={copy}>
       <Icon name={copied === "ok" ? "check" : "copy"} size={18} />
-      <span aria-live="polite">
+      <span className="btn-label" aria-live="polite">
         {copied === "ok" ? t("common.copied") : copied === "fail" ? t("common.copyFailed") : (label ?? t("common.copy"))}
       </span>
     </button>
@@ -35,17 +35,6 @@ export function TransferBadge({ kind, label }: { kind: "internal" | "external" |
 }
 
 /** Who set a booking's category: the person, the AI or a rule; the visible word is short, the read text says what it is. */
-export function CategoryOrigin({ source }: { source: "manual" | "ai" | "rule" | null }) {
-  const t = useT();
-  if (!source) return null;
-  return (
-    <span className="muted small">
-      <span className="visually-hidden">{t("transactions.categoryOrigin")} </span>
-      {t(`labels.categorySource.${source}`)}
-    </span>
-  );
-}
-
 export function NewMark() {
   const t = useT();
   return <span className="new-mark">{t("common.newMark")}</span>;
@@ -113,12 +102,12 @@ export function Amount({ cents, currency, unit = false }: { cents: number; curre
   );
 }
 
-/** An account balance is a state, not a flow: neutral without a plus sign, red with a real minus when negative. */
+/** An account balance: green above zero, red with a real minus below, neutral at zero; no plus sign, it is a state. */
 export function Balance({ cents, unit = false }: { cents: number | null; unit?: boolean }) {
   const f = useFormat();
   if (cents === null) return <span className="amount">–</span>;
   return (
-    <Money className={cents < 0 ? "amount amount-out" : "amount"} unit={unit}>
+    <Money className={amountTone(cents)} unit={unit}>
       {cents < 0 ? f.signed(cents) : f.euro(cents)}
     </Money>
   );

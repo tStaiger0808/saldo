@@ -10,6 +10,7 @@ import {
   BankError,
   BlockedRequest,
   isoDay,
+  isoTime,
   type RawBooking,
   ReauthRequired,
   type RemoteAccount,
@@ -109,6 +110,7 @@ export function mapTransactionGroup(input: unknown, currency = "EUR"): RawBookin
   if (!day) return null;
   return {
     bookingDate: day,
+    bookingTime: isoTime(isoDay(g.first_booked_at) ? g.first_booked_at : g.latest_booked_at),
     valueDate: isoDay(g.latest_booked_at),
     amountCents: amount.cents,
     currency: amount.currency || currency,

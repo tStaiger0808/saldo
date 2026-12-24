@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { msg } from "../../../i18n/index.ts";
 import { LOCALES, type Locale } from "../../../i18n/locales.ts";
@@ -19,6 +19,7 @@ import {
   user,
   userGroupAccess,
 } from "../../db/schema.ts";
+import { env } from "../../env.ts";
 import { Forbidden, NotFound, UserError } from "../../errors.ts";
 import { assignableRoles, isSuperuser, requireHouseholdAdmin, type Viewer } from "../access/index.ts";
 import { record } from "../audit/index.ts";
@@ -285,6 +286,20 @@ export async function setOwnLocale(db: Db, viewer: Viewer, locale: Locale | null
     .update(user)
     .set({ locale: localeSchema.parse(locale), updatedAt: new Date() })
     .where(eq(user.id, viewer.id));
+}
+
+/** Whether the introduction tour should start by itself for this person: until they finish or skip it once. */
+export async function tourPending(db: Db, viewer: Viewer): Promise<boolean> {
+  if (env().SALDO_TOUR === "off" || viewer.impersonation) return false;
+  const [row] = await db.select({ seen: user.tourSeenAt }).from(user).where(eq(user.id, viewer.id));
+  return row !== undefined && row.seen === null;
+}
+
+export async function markTourSeen(db: Db, viewer: Viewer): Promise<void> {
+  await db
+    .update(user)
+    .set({ tourSeenAt: new Date() })
+    .where(and(eq(user.id, viewer.id), isNull(user.tourSeenAt)));
 }
 
 export async function bootstrapAdmin(

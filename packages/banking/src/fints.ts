@@ -39,13 +39,34 @@ console.error = (...args: unknown[]) => {
 
 export type TanMethod = FinTSConfig["availableTanMethods"][number];
 
-export type FinTSPreset = { key: string; name: string; blz: string; server: string; confirmed: boolean };
+/** `blz: null` serves banks with one FinTS server but a BLZ per bank or branch; the person enters their own. */
+export type FinTSPreset = { key: string; name: string; blz: string | null; server: string; confirmed: boolean };
 
-// Taken from the legacy app and the banks' published endpoints; not yet confirmed with real accounts here.
+const ATRUVIA = "https://fints1.atruvia.de/cgi-bin/hbciservlet";
+
+// Every server answered a FinTS dialog (shared ones for several BLZ), but no real account has been tried here yet.
 export const FINTS_PRESETS: FinTSPreset[] = [
   { key: "dkb", name: "DKB", blz: "12030000", server: "https://fints.dkb.de/fints", confirmed: false },
   { key: "ing", name: "ING", blz: "50010517", server: "https://fints.ing.de/fints/", confirmed: false },
   { key: "comdirect", name: "Comdirect", blz: "20041111", server: "https://fints.comdirect.de/fints", confirmed: false },
+  { key: "1822direkt", name: "1822direkt", blz: "50050201", server: "https://banking-hs1.s-fints-pt-hs.de/fints30", confirmed: false },
+  { key: "bbbank", name: "BBBank", blz: "66090800", server: ATRUVIA, confirmed: false },
+  { key: "consorsbank", name: "Consorsbank", blz: "76030080", server: "https://brokerage-hbci.consorsbank.de/hbci", confirmed: false },
+  { key: "gls", name: "GLS Bank", blz: "43060967", server: ATRUVIA, confirmed: false },
+  { key: "norisbank", name: "Norisbank", blz: "10077777", server: "https://fints.norisbank.de/", confirmed: false },
+  {
+    key: "sparda-bw",
+    name: "Sparda-Bank Baden-Württemberg",
+    blz: "60090800",
+    server: ATRUVIA,
+    confirmed: false,
+  },
+  { key: "triodos", name: "Triodos Bank", blz: "50031000", server: ATRUVIA, confirmed: false },
+  { key: "atruvia", name: "Volksbank / Raiffeisenbank / Sparda-Bank / PSD Bank", blz: null, server: ATRUVIA, confirmed: false },
+  { key: "commerzbank", name: "Commerzbank", blz: null, server: "https://fints.commerzbank.de/fints", confirmed: false },
+  { key: "deutsche-bank", name: "Deutsche Bank", blz: null, server: "https://fints.deutsche-bank.de/", confirmed: false },
+  { key: "hypovereinsbank", name: "HypoVereinsbank", blz: null, server: "https://hbci-01.hypovereinsbank.de/bank/hbci", confirmed: false },
+  { key: "postbank", name: "Postbank", blz: null, server: "https://hbci.postbank.de/banking/hbci.do", confirmed: false },
 ];
 
 export type FinTSAccess = {
@@ -114,7 +135,11 @@ export const createFinTSClient: FinTSClientFactory = (access) => {
 
 const PIN_CODES = new Set([9340, 9931, 9942]);
 const LOCKED_CODES = new Set([3938, 9938]);
+const PRODUCT_CODES = new Set([9078, 9952]);
+const NOT_PROCESSED = 9010;
 const DIALOG_ENDED = 9800;
+const PRODUCT_HINT =
+  "Bitte die FinTS-Produktregistrierungsnummer unter Einstellungen → Bankverbindungen prüfen; neu registrierte Nummern schalten die Banken erst nach einiger Zeit frei.";
 const DECOUPLED_HINTS = ["app", "push", "decoupled", "secure", "seal"];
 const SINGLE_STEP_METHOD = 999;
 const TAN_MEDIA_REQUIRED = 2;
@@ -122,11 +147,23 @@ const TAN_MEDIA_REQUIRED = 2;
 /** The bank's own words with their code, e.g. "PIN falsch (9942)"; they tell apart a wrong PIN from an unknown login. */
 const answerText = (answer: BankAnswer) => `${answer.text.trim().slice(0, 200)} (${answer.code})`;
 
-export function bankFailure(answers: BankAnswer[]): BankError {
+/**
+ * `duringLogin`: the answer to the dialog initialization, where ING and Sparkassen reject an unknown product
+ * registration with a bare 9010 instead of 9078.
+ */
+export function bankFailure(answers: BankAnswer[], duringLogin = false): BankError {
   const rejected = answers.find((a) => PIN_CODES.has(a.code));
   if (rejected) return new BankError(`Die Bank hat Login oder PIN abgelehnt: ${answerText(rejected)}. Bitte Zugangsdaten prüfen.`);
   if (answers.some((a) => LOCKED_CODES.has(a.code)))
     return new BankError("Der Bankzugang ist vorübergehend gesperrt. Bitte bei der Bank entsperren.");
+  const product = answers.find((a) => PRODUCT_CODES.has(a.code));
+  if (product) return new BankError(`Die Bank lehnt die Software ab: ${answerText(product)}. ${PRODUCT_HINT}`);
+  const notProcessed = answers.find((a) => a.code === NOT_PROCESSED);
+  if (duringLogin && notProcessed) {
+    return new BankError(
+      `Die Bank meldet bei der Anmeldung: ${answerText(notProcessed)}. Meist kennt sie dann die Software nicht. ${PRODUCT_HINT}`,
+    );
+  }
   // 9800 only says the dialog ended; the reason comes in the other error answers of the same response.
   const errors = answers.filter((a) => a.code >= 9000);
   const reasons = errors.filter((a) => a.code !== DIALOG_ENDED);
@@ -288,6 +325,7 @@ export class FinTSSession {
   private async resolve<T extends ClientResponse>(
     start: () => Promise<T>,
     next: (reference: string, tan?: string) => Promise<T>,
+    duringLogin = false,
   ): Promise<T> {
     let response = await bankCall(start);
     while (response.requiresTan) {
@@ -297,7 +335,7 @@ export class FinTSSession {
       const tan = await this.onTan(challengeOf(response, decoupled));
       response = await bankCall(() => next(reference, decoupled ? undefined : tan));
     }
-    if (!response.success) throw bankFailure(response.bankAnswers ?? []);
+    if (!response.success) throw bankFailure(response.bankAnswers ?? [], duringLogin);
     return response;
   }
 
@@ -319,11 +357,13 @@ export class FinTSSession {
     await this.resolve(
       () => this.client.synchronize(),
       (ref, tan) => this.client.synchronizeWithTan(ref, tan),
+      true,
     );
     if (this.selectMethod() || !this.client.config.bankingInformation.upd) {
       await this.resolve(
         () => this.client.synchronize(),
         (ref, tan) => this.client.synchronizeWithTan(ref, tan),
+        true,
       );
     }
     return { tanMethods: this.tanMethods(), accounts: this.accounts() };

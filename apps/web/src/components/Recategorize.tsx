@@ -1,13 +1,13 @@
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "../i18n/react.tsx";
 import { type Notice, useAction } from "../lib/action.ts";
+import type { BookingFilter } from "../lib/booking-filter.ts";
 import { useFormErrors } from "../lib/forms.ts";
 import { resolveDashboardPeriod, resolvePeriod } from "../lib/periods.ts";
 import { recategorizePreviewFn, startRecategorizeFn } from "../server/functions/ai.ts";
 import { ConfirmDialog, FormDialog } from "./Dialog.tsx";
 import { Field } from "./Field.tsx";
-import { Icon } from "./Icon.tsx";
 import { Banner } from "./Status.tsx";
 import { statusLabel, type TaskView, useTasks } from "./Tasks.tsx";
 
@@ -31,29 +31,14 @@ function rangeOf(choice: ScopeChoice, from: string, to: string): { dateFrom: str
   return resolvePeriod(choice);
 }
 
-/**
- * "Mit KI neu kategorisieren": pick a period, see how many counterparties that sends, confirm, and the run continues as a
- * background task. `onNotice` reports the start and how the task ended; the page data reloads when it is done.
- */
-export function RecategorizeButton({
-  groupId,
-  start,
-  label,
-  onNotice,
-}: {
-  groupId: number | null;
-  start?: ScopeStart;
-  label?: string;
-  onNotice: (notice: Notice | null) => void;
-}) {
+/** Starts a run as a background task; `onNotice` reports the start and how it ended, then the page data reloads. */
+export function useRecategorizeRun(onNotice: (notice: Notice | null) => void) {
   const { t } = useI18n();
   const router = useRouter();
   const { tasks, refresh } = useTasks();
   const recategorize = useAction(startRecategorizeFn, { invalidate: false });
-  const [choosing, setChoosing] = useState(false);
-  const [pending, setPending] = useState<{ scope: Scope; payees: number; bookings: number } | null>(null);
   const [started, setStarted] = useState<string | null>(null);
-  const categorizing = tasks.some((task) => task.status === "running" && CATEGORIZING.has(task.kind));
+  const running = tasks.some((task) => task.status === "running" && CATEGORIZING.has(task.kind));
 
   useEffect(() => {
     const ended = tasks.find((task) => task.id === started && task.status !== "running");
@@ -66,29 +51,44 @@ export function RecategorizeButton({
     if (ended.status === "done") void router.invalidate();
   }, [tasks, started, onNotice, t, router]);
 
-  async function run(scope: Scope) {
+  /** False when the run could not start. */
+  async function run(scope: Scope & { groupId: number | null; filter?: BookingFilter }): Promise<boolean> {
     onNotice(null);
-    const r = await recategorize.run({ data: { groupId, ...scope } });
-    if (!r.ok) return onNotice({ tone: "danger", text: r.error });
+    const r = await recategorize.run({ data: scope });
+    if (!r.ok) {
+      onNotice({ tone: "danger", text: r.error });
+      return false;
+    }
     setStarted(r.value.taskId);
     onNotice({ tone: "info", text: t("tasks.started") });
     await refresh();
+    return true;
   }
 
-  return (
+  return { run, busy: recategorize.busy, running };
+}
+
+/**
+ * "Mit KI neu kategorisieren": pick a period, see how many counterparties that sends, confirm, and the run continues as a
+ * background task. `onNotice` reports the start and how the task ended; the page data reloads when it is done. The page
+ * shows `dialogs` and calls `open` from its action.
+ */
+export function useRecategorize({
+  groupId,
+  start,
+  onNotice,
+}: {
+  groupId: number | null;
+  start?: ScopeStart;
+  onNotice: (notice: Notice | null) => void;
+}): { open: () => void; busy: boolean; running: boolean; dialogs: ReactNode } {
+  const { t } = useI18n();
+  const [choosing, setChoosing] = useState(false);
+  const [pending, setPending] = useState<{ scope: Scope; payees: number; bookings: number } | null>(null);
+  const { run, busy, running } = useRecategorizeRun(onNotice);
+
+  const dialogs = (
     <>
-      <button
-        type="button"
-        className="btn"
-        disabled={recategorize.busy || categorizing}
-        aria-busy={recategorize.busy || categorizing}
-        onClick={() => {
-          onNotice(null);
-          setChoosing(true);
-        }}
-      >
-        <Icon name="sparkles" size={18} /> {label ?? t("analysis.ai.recategorize")}
-      </button>
       {choosing && (
         <RecategorizeDialog
           groupId={groupId}
@@ -105,13 +105,22 @@ export function RecategorizeButton({
         open={pending !== null}
         title={t("analysis.ai.recategorizeConfirmTitle", { count: pending?.payees ?? 0 })}
         confirmLabel={t("analysis.ai.recategorizeConfirm")}
-        onConfirm={() => pending && void run(pending.scope)}
+        onConfirm={() => pending && void run({ groupId, ...pending.scope })}
         onClose={() => setPending(null)}
       >
         <p>{t("analysis.ai.recategorizeConfirmText", { bookings: t("analysis.ai.bookings", { count: pending?.bookings ?? 0 }) })}</p>
       </ConfirmDialog>
     </>
   );
+  return {
+    open: () => {
+      onNotice(null);
+      setChoosing(true);
+    },
+    busy,
+    running,
+    dialogs,
+  };
 }
 
 const COUNT_DELAY_MS = 300;

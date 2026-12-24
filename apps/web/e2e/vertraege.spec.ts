@@ -543,7 +543,7 @@ test("on a wide screen the top spans the page and the suggestions stand beside t
   await page.setViewportSize({ width: 1280, height: 720 });
 });
 
-test("amounts are green coming in and red going out, balances only red below zero, and hidden amounts stay neutral", async () => {
+test("amounts and balances are green above zero and red below, and hidden amounts stay neutral", async () => {
   await page.goto(`/buchungen?q=${encodeURIComponent("Muster GmbH")}`);
   const salary = page.getByRole("row").filter({ hasText: "Muster GmbH" }).first().locator(".amount");
   await expect(salary).toHaveClass(/\bamount-in\b/);
@@ -566,7 +566,8 @@ test("amounts are green coming in and red going out, balances only red below zer
   for (const amount of await page.locator("main .account-list .amount").all()) {
     const text = (await amount.textContent()) ?? "";
     if (text.includes("−")) await expect(amount).toHaveClass(/\bamount-out\b/);
-    else await expect(amount).not.toHaveClass(/\bamount-(in|out)\b/);
+    else if (/^\+?0,00/.test(text.trim())) await expect(amount).not.toHaveClass(/\bamount-(in|out)\b/);
+    else await expect(amount).toHaveClass(/\bamount-in\b/);
   }
 
   await page.goto("/buchungen");
@@ -725,7 +726,8 @@ test("on a phone the pages do not scroll sideways and every field of the forms i
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await expectNoPageScroll(page, "/");
-  await page.getByLabel("Zeitraum", { exact: true }).selectOption("custom");
+  await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+  await page.getByRole("menuitemradio", { name: "Eigener Zeitraum …" }).click();
   const dialog = page.getByRole("dialog", { name: "Eigener Zeitraum" });
   await expectFieldsFit(dialog, 375);
   await dialog.getByRole("button", { name: "Abbrechen" }).click();

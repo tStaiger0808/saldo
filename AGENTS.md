@@ -17,6 +17,11 @@ written for Saldo; never copy code from other projects.
 
 ## Rules
 
+- **Branches**: contributors work on a branch from `develop` (`feature/…`, `fix/…`, `docs/…`) and open a pull request
+  into `develop`; `develop` goes into `main` by pull request when it is stable. While the project is being built up,
+  the owner (and agents working for the owner) commit and push directly to `develop`. Never push to `main` (protected).
+  See `CONTRIBUTING.md`.
+
 - **Roles**: `superuser` (everything, incl. instance settings: bank access, SMTP, AI providers, audit log; sees all
   accounts), `familyAdmin` (household accounts and connections, groups, categories/tags/rules, members), `member` (own
   accounts and bank connections, shares). AI per person (`user.aiAllowed`, superusers always): `requireAi`.
