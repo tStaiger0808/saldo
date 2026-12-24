@@ -15,7 +15,7 @@ Usage: ./install.sh [options]
   --port <port>      Port the app listens on (default: 8000)
   --url <url>        Address you open Saldo at, e.g. https://192.168.1.10:8445 (default: http://<bind>:<port>)
   --demo             Load demo data after start (only works in an empty database)
-  --no-start         Only create .env, do not build or start containers
+  --no-start         Only create .env, do not download or start containers
   --install-docker   Install Docker via apt on Debian/Ubuntu if it is missing (uses sudo)
   -h, --help         Show this help
 
@@ -155,7 +155,7 @@ fi
 
 
 if [ "$START" -eq 0 ]; then
-  say ".env is ready (the first-login password is the ADMIN_PASSWORD value in it). Start later with: docker compose up -d --build"
+  say ".env is ready (the first-login password is the ADMIN_PASSWORD value in it). Start later with: docker compose pull && docker compose up -d"
   exit 0
 fi
 
@@ -171,8 +171,10 @@ fi
 docker compose version >/dev/null 2>&1 || die "The Docker Compose plugin is missing (package docker-compose-v2 on Ubuntu)."
 docker info >/dev/null 2>&1 || die "Cannot talk to the Docker daemon. Is it running, and are you in the docker group (sudo usermod -aG docker \$USER, then log in again)?"
 
-say "Building and starting containers (the first build takes a few minutes) ..."
-docker compose up -d --build
+say "Downloading and starting containers ..."
+docker compose pull --ignore-pull-failures
+# Without a published image for this machine (e.g. arm64) Compose builds it here, which takes a few minutes.
+docker compose up -d
 
 say "Waiting for the app to become healthy ..."
 healthy=0
@@ -202,5 +204,5 @@ say
 say "Next steps:"
 say "  - Change the password in the app (Einstellungen, Passwort). ADMIN_PASSWORD in .env is only used on the first start."
 say "  - Back up .env together with ./backups: without ENCRYPTION_KEY stored bank and AI keys cannot be decrypted."
-say "  - Update later: git pull && docker compose up -d --build"
+say "  - Update later: docker compose pull && docker compose up -d"
 say "  - Logs: docker compose logs -f app"
